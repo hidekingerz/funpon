@@ -26,5 +26,14 @@ enum Metrics {
         static let horizontalPadding: CGFloat = 10
         static let verticalPadding: CGFloat = 6
         static let cornerRadius: CGFloat = 6
+        /// マウスが載った行の地の primary の濃さ。
+        static let hoverFillOpacity: Double = 0.06
+    }
+
+    enum EmptyState {
+        static let iconSize: CGFloat = 28
+        static let textSize: CGFloat = 13
+        static let spacing: CGFloat = 6
+        static let horizontalPadding: CGFloat = 12
     }
 }

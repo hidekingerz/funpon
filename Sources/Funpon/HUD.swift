@@ -1,4 +1,5 @@
 import AppKit
+import OSLog
 import SwiftUI
 
 /// 操作の結果を、マウスのある画面の下寄りに短く出す HUD。
@@ -8,10 +9,53 @@ import SwiftUI
 /// 関するもので、そこでは HUD を窓として扱わない。続けて出すと前の表示を置き換える。
 @MainActor
 public final class HUD {
+    /// 結果の重さ。アイコンと表示時間と読み上げの優先度を決める。
+    public enum Style: Equatable, Sendable {
+        /// 成功。`checkmark.circle`。
+        case success
+        /// 失敗。`xmark.circle`。成功より長く出し、読み上げの優先度を上げる。
+        case failure
+        /// 一部だけ成功。`exclamationmark.triangle`。失敗と同じ扱い。
+        case partial
+        /// 操作そのものを表すアイコン（例: fuda のゴミ箱 `trash`）。成功と同じ扱い。
+        case other(symbolName: String)
+
+        /// アイコンの名前から重さを決める。design-system.md の「HUD のアイコン」の 3 つは結果として扱う。
+        public init(symbolName: String) {
+            switch symbolName {
+            case "checkmark.circle": self = .success
+            case "xmark.circle": self = .failure
+            case "exclamationmark.triangle": self = .partial
+            default: self = .other(symbolName: symbolName)
+            }
+        }
+
+        public var symbolName: String {
+            switch self {
+            case .success: "checkmark.circle"
+            case .failure: "xmark.circle"
+            case .partial: "exclamationmark.triangle"
+            case .other(let symbolName): symbolName
+            }
+        }
+
+        /// ユーザーが次に何かをしなければならない知らせか。
+        var needsAttention: Bool {
+            switch self {
+            case .failure, .partial: true
+            case .success, .other: false
+            }
+        }
+    }
+
     /// 1 行に収める文言の幅の上限。これを超える文は折り返す。
     nonisolated static let maxTextWidth: CGFloat = 520
     /// 消えるときのフェードの長さ（秒）。
     nonisolated static let fadeDuration: TimeInterval = 0.3
+    /// マウスが離れてから消えるまでの最短の時間。
+    nonisolated static let minimumResumeDelay: Duration = .seconds(1)
+    /// 消えない表示（`showPersistent`、`showProgress`）の安全のための上限。呼び忘れても残り続けないようにする。
+    nonisolated static let persistentTimeout: Duration = .seconds(30)
 
     /// 中身の寸法。
     enum Layout {
@@ -23,11 +67,28 @@ public final class HUD {
         static let cornerRadius: CGFloat = 14
     }
 
+    /// 消去の進み具合。
+    private enum Phase {
+        case hidden
+        /// 時間が来たら消える。
+        case timed(deadline: ContinuousClock.Instant)
+        /// マウスが上にあるあいだ止めている。離れたら残りの時間で消える。
+        case paused(remaining: Duration)
+        /// 消えていく途中。
+        case fading
+        /// 次の show か hide まで出したまま（上限は `persistentTimeout`）。
+        case persistent
+    }
+
+    private static let logger = Logger(subsystem: "Funpon", category: "HUD")
+
     private let panel: NSPanel
     /// 中身の SwiftUI。折り返し後の大きさを測るために、ビューではなくコントローラで持つ。
     private let hosting: NSHostingController<HUDContent>
+    private let hoverTracker: HoverTracker
     /// 表示中の消去タイマー。次の表示の前に必ず cancel する。
     private var hideTask: Task<Void, Never>?
+    private var phase: Phase = .hidden
 
     public init() {
         panel = NSPanel(
@@ -41,33 +102,58 @@ public final class HUD {
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
 
-        hosting = NSHostingController(rootView: HUDContent(symbolName: "", text: "", onTap: {}))
+        hosting = NSHostingController(rootView: HUDContent(icon: .symbol(""), text: "", onTap: {}))
         hosting.sizingOptions = []
         panel.contentView = hosting.view
+
+        // HUD を出すアプリは前面にいないことが多いので、SwiftUI の onHover ではなく、
+        // アプリが前面でなくても届く追跡領域でマウスの出入りを見る。
+        hoverTracker = HoverTracker()
+        hosting.view.addTrackingArea(
+            NSTrackingArea(
+                rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+                owner: hoverTracker, userInfo: nil
+            )
+        )
+        hoverTracker.onEnter = { [weak self] in self?.pause() }
+        hoverTracker.onExit = { [weak self] in self?.resume() }
     }
 
-    /// アイコンと text を出し、duration 後にフェードして消す。duration が nil なら文字数で決める（`duration(for:)`）。
-    /// 前の表示が残っていればその消去タイマーを cancel してから出す。クリックですぐ消える。
-    public func show(_ text: String, symbolName: String, duration: Duration? = nil) {
-        present(text, symbolName: symbolName, ignoresMouse: false)
-        let duration = duration ?? Self.duration(for: text)
-        hideTask = Task { [weak self] in
-            try? await Task.sleep(for: duration)
-            guard !Task.isCancelled else { return }
-            self?.fadeOut()
+    /// 結果を出し、duration 後にフェードして消す。duration が nil なら文字数と重さで決める（`duration(for:style:)`）。
+    /// マウスが上にあるあいだは消えない。クリックですぐ消える。VoiceOver で読み上げる。
+    public func show(_ text: String, style: Style, duration: Duration? = nil) {
+        present(text, icon: .symbol(style.symbolName), ignoresMouse: false)
+        announce(text, priority: Self.announcementPriority(for: style))
+        scheduleHide(after: duration ?? Self.duration(for: text, style: style))
+        // 前の表示の上にマウスを置いたまま次が来たときは、出入りの知らせが来ないので、ここで止める。
+        if panel.frame.contains(NSEvent.mouseLocation) {
+            pause()
         }
     }
 
-    /// 消えないまま出す（「適用中…」など）。次の show か hide で置き換わる。
-    /// 下にある窓の操作を邪魔しないよう、マウスは素通しする。
+    /// アイコンの名前で出す。`checkmark.circle`、`xmark.circle`、`exclamationmark.triangle` は
+    /// 成功、失敗、一部だけ成功として扱う（`Style(symbolName:)`）。
+    public func show(_ text: String, symbolName: String, duration: Duration? = nil) {
+        show(text, style: Style(symbolName: symbolName), duration: duration)
+    }
+
+    /// 消えないまま出す。次の show か hide で置き換わる。下にある窓の操作を邪魔しないよう、マウスは素通しする。
+    /// 1 秒を超えそうな処理の途中には `showProgress` を使う。
     public func showPersistent(_ text: String, symbolName: String) {
-        present(text, symbolName: symbolName, ignoresMouse: true)
+        presentPersistent(text, icon: .symbol(symbolName))
+    }
+
+    /// 処理中の表示（「〇〇 を適用中…」など）。アイコンの代わりに回るインジケータを出す。
+    /// 次の show か hide で置き換わる。マウスは素通しする。
+    public func showProgress(_ text: String) {
+        presentPersistent(text, icon: .progress)
     }
 
     /// すぐに消す。出ていなければ何もしない。
     public func hide() {
         hideTask?.cancel()
         hideTask = nil
+        phase = .hidden
         panel.orderOut(nil)
     }
 
@@ -76,17 +162,40 @@ public final class HUD {
         CGPoint(x: visible.midX - size.width / 2, y: visible.minY + visible.height * 0.2)
     }
 
-    /// 文字数で決める表示時間。40 字まで 2 秒、以後 20 字ごとに 0.5 秒足し、上限 4 秒。
-    nonisolated public static func duration(for text: String) -> Duration {
-        let extraSteps = max(0, (text.count - 40 + 19) / 20)
-        return .milliseconds(min(2000 + 500 * extraSteps, 4000))
+    /// 文字数と重さで決める表示時間。1 秒 + 1 字 0.1 秒を、2〜8 秒に収める（日本語は 1 秒に 7〜10 字ほど読む）。
+    /// 失敗と一部だけ成功は 2 秒足し、上限は 10 秒。
+    nonisolated public static func duration(for text: String, style: Style = .success) -> Duration {
+        let reading = min(max(1000 + 100 * text.count, 2000), 8000)
+        let milliseconds = style.needsAttention ? min(reading + 2000, 10000) : reading
+        return .milliseconds(milliseconds)
     }
 
-    private func present(_ text: String, symbolName: String, ignoresMouse: Bool) {
+    /// マウスが離れたあと消えるまでの時間。残りが短くても最短 1 秒は出す。
+    nonisolated static func resumeDelay(remaining: Duration) -> Duration {
+        max(remaining, minimumResumeDelay)
+    }
+
+    nonisolated static func announcementPriority(for style: Style) -> NSAccessibilityPriorityLevel {
+        style.needsAttention ? .high : .medium
+    }
+
+    private func presentPersistent(_ text: String, icon: HUDContent.Icon) {
+        present(text, icon: icon, ignoresMouse: true)
+        announce(text, priority: .medium)
+        phase = .persistent
+        hideTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.persistentTimeout)
+            guard !Task.isCancelled else { return }
+            Self.logger.warning("消えない HUD が上限の時間を過ぎたので消した。show か hide の呼び忘れ: \(text, privacy: .public)")
+            self?.fadeOut()
+        }
+    }
+
+    private func present(_ text: String, icon: HUDContent.Icon, ignoresMouse: Bool) {
         hideTask?.cancel()
         hideTask = nil
 
-        hosting.rootView = HUDContent(symbolName: symbolName, text: text) { [weak self] in self?.hide() }
+        hosting.rootView = HUDContent(icon: icon, text: text) { [weak self] in self?.hide() }
         panel.ignoresMouseEvents = ignoresMouse
 
         let size = hosting.sizeThatFits(
@@ -99,31 +208,101 @@ public final class HUD {
         panel.orderFrontRegardless()
     }
 
-    /// フェードしてから隠す。途中で次の表示が来たら（不透明に戻っていたら）隠さない。
+    /// VoiceOver に文言を読み上げさせる。HUD は前面に出ないので、知らせないと読まれない。
+    private func announce(_ text: String, priority: NSAccessibilityPriorityLevel) {
+        NSAccessibility.post(
+            element: NSApplication.shared,
+            notification: .announcementRequested,
+            userInfo: [.announcement: text, .priority: priority.rawValue]
+        )
+    }
+
+    private func scheduleHide(after duration: Duration) {
+        hideTask?.cancel()
+        phase = .timed(deadline: .now + duration)
+        hideTask = Task { [weak self] in
+            try? await Task.sleep(for: duration)
+            guard !Task.isCancelled else { return }
+            self?.fadeOut()
+        }
+    }
+
+    /// マウスが載ったら消去を止める。消えていく途中なら不透明に戻す。
+    private func pause() {
+        switch phase {
+        case .timed(let deadline):
+            hideTask?.cancel()
+            hideTask = nil
+            phase = .paused(remaining: max(deadline - .now, .zero))
+        case .fading:
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0
+                panel.alphaValue = 1
+            }
+            phase = .paused(remaining: .zero)
+        case .hidden, .paused, .persistent:
+            break
+        }
+    }
+
+    /// マウスが離れたら、残りの時間（最短 1 秒）で消す。
+    private func resume() {
+        guard case .paused(let remaining) = phase else { return }
+        scheduleHide(after: Self.resumeDelay(remaining: remaining))
+    }
+
+    /// フェードしてから隠す。途中で次の表示やマウスが来たら隠さない。
     private func fadeOut() {
         hideTask = nil
+        phase = .fading
         NSAnimationContext.runAnimationGroup { context in
             context.duration = Self.fadeDuration
             panel.animator().alphaValue = 0
         } completionHandler: { [weak self] in
             Task { @MainActor in
-                guard let self, self.panel.alphaValue == 0 else { return }
+                guard let self, case .fading = self.phase else { return }
+                self.phase = .hidden
                 self.panel.orderOut(nil)
             }
         }
     }
 }
 
+/// 追跡領域の持ち主。マウスの出入りを閉包に渡す。
+private final class HoverTracker: NSResponder {
+    var onEnter: () -> Void = {}
+    var onExit: () -> Void = {}
+
+    override func mouseEntered(with event: NSEvent) { onEnter() }
+    override func mouseExited(with event: NSEvent) { onExit() }
+}
+
 /// HUD の中身。角丸の素材の上にアイコンと文言を置き、タップで閉じる。
 struct HUDContent: View {
-    let symbolName: String
+    enum Icon {
+        case symbol(String)
+        /// 処理中。回るインジケータ。
+        case progress
+    }
+
+    let icon: Icon
     let text: String
     let onTap: () -> Void
 
     var body: some View {
         HStack(spacing: HUD.Layout.spacing) {
-            Image(systemName: symbolName)
-                .font(.system(size: HUD.Layout.iconSize))
+            Group {
+                switch icon {
+                case .symbol(let name):
+                    Image(systemName: name)
+                        .font(.system(size: HUD.Layout.iconSize))
+                case .progress:
+                    ProgressView()
+                        .controlSize(.small)
+                        .frame(width: HUD.Layout.iconSize, height: HUD.Layout.iconSize)
+                }
+            }
+            .accessibilityHidden(true)
             Text(text)
                 .font(.system(size: HUD.Layout.textSize, weight: .medium))
                 .fixedSize(horizontal: false, vertical: true)

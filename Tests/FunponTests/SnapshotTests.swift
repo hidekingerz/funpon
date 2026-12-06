@@ -37,6 +37,11 @@ struct SnapshotTests {
         snapshot(Catalog.Rows(), size: size, appearance: appearance)
     }
 
+    @Test(arguments: cases)
+    func 空の状態(size: TextSize, appearance: Appearance) {
+        snapshot(Catalog.EmptyStates(), size: size, appearance: appearance)
+    }
+
     @Test(arguments: Appearance.allCases)
     func HUDの中身(appearance: Appearance) {
         snapshot(Catalog.HUDs(), size: .standard, appearance: appearance)

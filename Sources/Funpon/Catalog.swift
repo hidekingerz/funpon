@@ -40,26 +40,41 @@ enum Catalog {
         }
     }
 
-    /// 一覧の行。選択行と通常の行を並べる。
+    /// 一覧の行。選択行、マウスが載った行、通常の行を並べる。
     struct Rows: View {
         var body: some View {
             VStack(spacing: 2) {
                 Row(title: "作業", detail: "3 つのアプリ", key: "⌃⌥1", isSelected: true)
-                Row(title: "左半分", detail: "区画", key: "⌃⌥←", isSelected: false)
+                Row(title: "左半分", detail: "区画", key: "⌃⌥←", isSelected: false, isHovered: true)
                 Row(title: "会議", detail: "2 つのアプリ", key: nil, isSelected: false)
             }
         }
     }
 
-    /// HUD の中身。成功、失敗、一部だけ成功、折り返す長い文言。
+    /// 空の状態。初めて使うときと、検索で見つからないとき。
+    struct EmptyStates: View {
+        @Environment(\.funponTextScale) private var scale
+
+        var body: some View {
+            HStack(spacing: 0) {
+                EmptyState(symbolName: "text.quote", message: "⌘N でスニペットを追加します")
+                Divider()
+                EmptyState.noMatches
+            }
+            .frame(width: 520 * scale, height: 160 * scale)
+        }
+    }
+
+    /// HUD の中身。成功、失敗、一部だけ成功、処理中、折り返す長い文言。
     struct HUDs: View {
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
-                HUDContent(symbolName: "checkmark.circle", text: "「作業」を適用しました", onTap: {})
-                HUDContent(symbolName: "xmark.circle", text: "対象のウィンドウがありません", onTap: {})
-                HUDContent(symbolName: "exclamationmark.triangle", text: "2 つのうち 1 つを配置しました", onTap: {})
+                HUDContent(icon: .symbol("checkmark.circle"), text: "「作業」を適用しました", onTap: {})
+                HUDContent(icon: .symbol("xmark.circle"), text: "対象のウィンドウがありません", onTap: {})
+                HUDContent(icon: .symbol("exclamationmark.triangle"), text: "2 つのうち 1 つを配置しました", onTap: {})
+                HUDContent(icon: .progress, text: "「作業」を適用中…", onTap: {})
                 HUDContent(
-                    symbolName: "exclamationmark.triangle",
+                    icon: .symbol("exclamationmark.triangle"),
                     text: "「作業」の 5 つのうち 3 つを配置しました。Safari と メモ は起動していないため飛ばしました。",
                     onTap: {}
                 )
@@ -74,6 +89,7 @@ enum Catalog {
         let detail: String
         let key: String?
         let isSelected: Bool
+        var isHovered = false
 
         var body: some View {
             HStack {
@@ -90,7 +106,7 @@ enum Catalog {
                 }
             }
             .foregroundStyle(isSelected ? Color.white : .primary)
-            .funponRowBackground(isSelected: isSelected)
+            .modifier(RowBackground(isSelected: isSelected, showsHover: isHovered))
             .frame(width: 360 * scale)
         }
     }
@@ -101,4 +117,6 @@ enum Catalog {
 #Preview("キーのチップ") { Catalog.KeyChips().padding() }
 #Preview("一覧の行") { Catalog.Rows().padding() }
 #Preview("一覧の行・特大") { Catalog.Rows().padding().environment(\.funponTextScale, TextSize.extraLarge.scale) }
+#Preview("空の状態") { Catalog.EmptyStates().padding() }
+#Preview("空の状態・特大") { Catalog.EmptyStates().padding().environment(\.funponTextScale, TextSize.extraLarge.scale) }
 #Preview("HUD") { Catalog.HUDs().padding() }
