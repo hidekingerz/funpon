@@ -115,7 +115,7 @@ public final class HUD {
 }
 
 /// HUD の中身。角丸の素材の上にアイコンと文言を置き、タップで閉じる。
-private struct HUDContent: View {
+struct HUDContent: View {
     let symbolName: String
     let text: String
     let onTap: () -> Void

@@ -90,6 +90,18 @@ swift build
 swift test
 ```
 
+### 見た目の確認
+
+- **プレビュー**: `Package.swift` を Xcode で開き、`Sources/Funpon/Catalog.swift` のプレビューを見ます。部品ごとに見本があります。
+- **スナップショットテスト**: [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) で、部品の見た目を画像で縛っています。文字サイズ 3 段階とライト・ダークの組み合わせです。画像は `Tests/FunponTests/__Snapshots__/` にあります。
+  - 見た目を意図して変えたら、撮り直して画像の差分を PR に載せます。
+
+    ```sh
+    SNAPSHOT_TESTING_RECORD=all swift test
+    ```
+
+  - swift-snapshot-testing はテストだけで使う依存です。取り込む側のアプリには入りません。
+
 ## ライセンス
 
 MIT
