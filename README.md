@@ -24,7 +24,7 @@ fuda と tatami で共有する、macOS 向けのデザインシステムです�
 Swift Package Manager:
 
 ```swift
-.package(url: "https://github.com/hidekingerz/funpon.git", from: "0.1.0")
+.package(url: "https://github.com/hidekingerz/funpon.git", from: "0.3.0")
 ```
 
 XcodeGen（`project.yml`）:
@@ -33,7 +33,7 @@ XcodeGen（`project.yml`）:
 packages:
   Funpon:
     url: https://github.com/hidekingerz/funpon.git
-    from: 0.1.0
+    from: 0.3.0
 ```
 
 ## 部品
@@ -44,8 +44,9 @@ packages:
 | `EnvironmentValues.funponTextScale` | 部品が読む文字サイズの倍率 |
 | `KeyHint(key:label:)` | フッターに並べるキーのヒント |
 | `KeyChip(label:isSelected:)` | 行に出す割当キーのチップ |
-| `View.funponRowBackground(isSelected:)` | 一覧の行の余白と、選択時の背景 |
-| `HUD` | 結果を画面の下寄りに短く出す窓 |
+| `View.funponRowBackground(isSelected:)` | 一覧の行の余白と、選択時とマウスが載ったときの背景 |
+| `EmptyState(symbolName:message:)` | 一覧が空のときの表示。検索で見つからないときは `EmptyState.noMatches` |
+| `HUD` | 結果を画面の下寄りに短く出す窓。成功・失敗・一部だけ成功で時間を変え、VoiceOver で読み上げる |
 | `FloatingPanel` | パネルやピッカーの窓（アプリが継承する） |
 | `SettingsWindow` | ツールバーのタブで切り替える設定ウインドウ |
 | `View.funponSettingsForm(width:)` | 設定タブの Form の共通の形 |
@@ -63,7 +64,8 @@ panel.place(size: FloatingPanel.size(base: CGSize(width: 520, height: 420), scal
 
 // HUD
 let hud = HUD()
-hud.show("対象のウィンドウがありません", symbolName: "xmark.circle")
+hud.show("対象のウィンドウがありません", style: .failure)
+hud.showProgress("「作業」を適用中…")
 
 // 設定ウインドウ
 let settings = SettingsWindow(tabs: [

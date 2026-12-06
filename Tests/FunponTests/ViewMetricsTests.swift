@@ -1,4 +1,5 @@
 import CoreGraphics
+import SwiftUI
 import Testing
 @testable import Funpon
 
@@ -25,5 +26,20 @@ struct ViewMetricsTests {
         #expect(Metrics.Row.horizontalPadding == 10)
         #expect(Metrics.Row.verticalPadding == 6)
         #expect(Metrics.Row.cornerRadius == 6)
+        #expect(Metrics.Row.hoverFillOpacity == 0.06)
+    }
+
+    @Test func 行の地は選択がホバーより強い() {
+        #expect(RowBackground.fill(isSelected: true, isHovered: true) == .accentColor)
+        #expect(RowBackground.fill(isSelected: true, isHovered: false) == .accentColor)
+        #expect(RowBackground.fill(isSelected: false, isHovered: true) == Color.primary.opacity(0.06))
+        #expect(RowBackground.fill(isSelected: false, isHovered: false) == .clear)
+    }
+
+    @Test func 空の状態の寸法() {
+        #expect(Metrics.EmptyState.iconSize == 28)
+        #expect(Metrics.EmptyState.textSize == 13)
+        #expect(Metrics.EmptyState.spacing == 6)
+        #expect(Metrics.EmptyState.horizontalPadding == 12)
     }
 }
