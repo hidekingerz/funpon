@@ -1,0 +1,30 @@
+import CoreGraphics
+
+/// 部品の寸法。design-system.md の値はここと同じにする。倍率（`funponTextScale`）を掛ける前の値。
+enum Metrics {
+    enum KeyHint {
+        static let fontSize: CGFloat = 10
+        static let horizontalPadding: CGFloat = 4
+        static let verticalPadding: CGFloat = 1
+        static let cornerRadius: CGFloat = 3
+        /// キーのチップと文言の間。
+        static let spacing: CGFloat = 4
+    }
+
+    enum KeyChip {
+        static let fontSize: CGFloat = 11
+        static let horizontalPadding: CGFloat = 6
+        static let verticalPadding: CGFloat = 2
+        static let cornerRadius: CGFloat = 4
+        /// 選択行（アクセント色）の上での地の白の濃さ。
+        static let selectedFillOpacity: Double = 0.2
+        /// 通常の行での地の primary の濃さ。
+        static let fillOpacity: Double = 0.08
+    }
+
+    enum Row {
+        static let horizontalPadding: CGFloat = 10
+        static let verticalPadding: CGFloat = 6
+        static let cornerRadius: CGFloat = 6
+    }
+}
