@@ -186,7 +186,7 @@ public final class HUD {
         hideTask = Task { [weak self] in
             try? await Task.sleep(for: Self.persistentTimeout)
             guard !Task.isCancelled else { return }
-            Self.logger.warning("消えない HUD が上限の時間を過ぎたので消した。show か hide の呼び忘れ: \(text, privacy: .public)")
+            Self.logger.warning("消えない HUD が上限の時間を過ぎたので消した。show か hide の呼び忘れ: \(text, privacy: .private(mask: .hash))")
             self?.fadeOut()
         }
     }
