@@ -12,7 +12,7 @@ public struct EmptyState: View {
 
     /// - Parameters:
     ///   - symbolName: タブのアイコンと同じ SF Symbol。検索で見つからないときは nil。
-    ///   - message: 1 文。文末に「。」を付けない。
+    ///   - message: 1〜2 文。1 文なら文末に「。」を付けず、2 文ならすべての文に付ける。
     public init(symbolName: String? = nil, message: String) {
         self.symbolName = symbolName
         self.message = message
