@@ -94,6 +94,13 @@ struct ViewMetricsTests {
         #expect(RowBackground.accessibilityTraits(isSelected: false) == .isButton)
     }
 
+    @Test func 状態の行のアイコンは形で区別できる() {
+        #expect(StatusRow.State.met.symbolName == "checkmark.circle.fill")
+        #expect(StatusRow.State.unmet.symbolName == "xmark.circle.fill")
+        #expect(StatusRow.State.notNeeded.symbolName == "minus.circle")
+        #expect(Set(StatusRow.State.allCases.map(\.symbolName)).count == 3)
+    }
+
     @Test func 空の状態の寸法() {
         #expect(Metrics.EmptyState.iconSize == 28)
         #expect(Metrics.EmptyState.textSize == 13)
