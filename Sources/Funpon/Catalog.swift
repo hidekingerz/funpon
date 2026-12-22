@@ -140,7 +140,7 @@ enum Catalog {
         }
     }
 
-    /// HUD の中身。成功、失敗、一部だけ成功、処理中、折り返す長い文言。
+    /// HUD の中身。成功、失敗、一部だけ成功、処理中、折り返す長い文言、結果と理由を改行で分けた文言。
     struct HUDs: View {
         @Environment(\.funponTextScale) private var scale
 
@@ -157,6 +157,12 @@ enum Catalog {
                     onTap: {}
                 )
                 .frame(width: HUD.maxWidth(scale: scale))
+                HUDContent(
+                    icon: .symbol("exclamationmark.triangle"),
+                    text: "「連絡」の 3 つのうち 2 つを配置しました\nMicrosoft Teams は起動していません\nデスクトップの移動を飛ばしました",
+                    scale: scale,
+                    onTap: {}
+                )
             }
         }
     }
