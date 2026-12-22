@@ -44,7 +44,8 @@ packages:
 | `EnvironmentValues.funponTextScale` | 部品が読む文字サイズの倍率 |
 | `KeyHint(key:label:)` | フッターに並べるキーのヒント |
 | `KeyChip(label:isSelected:)` | 行に出す割当キーのチップ |
-| `View.funponRowBackground(isSelected:)` | 一覧の行の余白と、選択時とマウスが載ったときの背景。選択中の文字色も決める（地との比は 4.5:1 以上） |
+| `View.funponRowBackground(isSelected:)` | 一覧の行の余白と、選択時とマウスが載ったときの背景。選択中の文字色も決める（地との比は 4.5:1 以上）。VoiceOver には、行をボタンとして、選択中かどうかと一緒に伝える |
+| `View.funponAnnouncesSelection(_:)` | 一覧の選択が動いたときに、選んだ行の見出しを VoiceOver で読み上げる |
 | `ShapeStyle.funponSecondary` | 一覧の行の補足の文字色。選択中の行でも読める色になる |
 | `TabSwitcher(_:selection:)` | パネルのタブの切り替え。選択中のタブは、選択行と同じ色になる |
 | `Footer(count:status:hints:)` | パネルのフッター。キーのヒントを左、今の状態の表示と件数を右に出す |

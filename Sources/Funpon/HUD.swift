@@ -262,11 +262,7 @@ public final class HUD {
 
     /// VoiceOver に文言を読み上げさせる。HUD は前面に出ないので、知らせないと読まれない。
     private func announce(_ text: String, priority: NSAccessibilityPriorityLevel) {
-        NSAccessibility.post(
-            element: NSApplication.shared,
-            notification: .announcementRequested,
-            userInfo: [.announcement: text, .priority: priority.rawValue]
-        )
+        Announcer.post(text, priority: priority)
     }
 
     private func scheduleHide(after duration: Duration) {

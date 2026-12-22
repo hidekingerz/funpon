@@ -26,7 +26,7 @@ public struct PanelError: View {
         .padding(.vertical, Metrics.PanelError.verticalPadding)
         .background(Color.red.opacity(Metrics.PanelError.fillOpacity))
         .task(id: message) {
-            AccessibilityNotification.Announcement(message).post()
+            Announcer.post(message, priority: .high)
         }
     }
 
