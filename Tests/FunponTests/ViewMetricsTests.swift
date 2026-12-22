@@ -64,6 +64,8 @@ struct ViewMetricsTests {
         #expect(Metrics.Footer.verticalPadding == 6)
         #expect(Footer<EmptyView>.countText(0) == "0 件")
         #expect(Footer<EmptyView>.countText(12) == "12 件")
+        // 一覧がない画面（フォーム）では、件数を渡さない。
+        _ = Footer(count: nil) { EmptyView() }
     }
 
     @Test func ほかのタブの件数の帯の寸法と文言() {
