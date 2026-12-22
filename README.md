@@ -44,7 +44,8 @@ packages:
 | `EnvironmentValues.funponTextScale` | 部品が読む文字サイズの倍率 |
 | `KeyHint(key:label:)` | フッターに並べるキーのヒント |
 | `KeyChip(label:isSelected:)` | 行に出す割当キーのチップ |
-| `View.funponRowBackground(isSelected:)` | 一覧の行の余白と、選択時とマウスが載ったときの背景 |
+| `View.funponRowBackground(isSelected:)` | 一覧の行の余白と、選択時とマウスが載ったときの背景。選択中の文字色も決める（地との比は 4.5:1 以上） |
+| `ShapeStyle.funponSecondary` | 一覧の行の補足の文字色。選択中の行でも読める色になる |
 | `EmptyState(symbolName:message:)` | 一覧が空のときの表示。検索で見つからないときは `EmptyState.noMatches` |
 | `HUD` | 結果を画面の下寄りに短く出す窓。成功・失敗・一部だけ成功で時間を変え、VoiceOver で読み上げる |
 | `FloatingPanel` | パネルやピッカーの窓（アプリが継承する） |

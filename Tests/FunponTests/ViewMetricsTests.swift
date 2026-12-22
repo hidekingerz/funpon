@@ -30,10 +30,11 @@ struct ViewMetricsTests {
     }
 
     @Test func 行の地は選択がホバーより強い() {
-        #expect(RowBackground.fill(isSelected: true, isHovered: true) == .accentColor)
-        #expect(RowBackground.fill(isSelected: true, isHovered: false) == .accentColor)
-        #expect(RowBackground.fill(isSelected: false, isHovered: true) == Color.primary.opacity(0.06))
-        #expect(RowBackground.fill(isSelected: false, isHovered: false) == .clear)
+        let colors = SelectionColors(accent: Color.Resolved(red: 0, green: 122.0 / 255, blue: 1))
+        #expect(RowBackground.fill(isSelected: true, isHovered: true, colors: colors) == Color(colors.fill))
+        #expect(RowBackground.fill(isSelected: true, isHovered: false, colors: colors) == Color(colors.fill))
+        #expect(RowBackground.fill(isSelected: false, isHovered: true, colors: colors) == Color.primary.opacity(0.06))
+        #expect(RowBackground.fill(isSelected: false, isHovered: false, colors: colors) == .clear)
     }
 
     @Test func 空の状態の寸法() {

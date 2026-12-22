@@ -16,7 +16,7 @@ enum Metrics {
         static let horizontalPadding: CGFloat = 6
         static let verticalPadding: CGFloat = 2
         static let cornerRadius: CGFloat = 4
-        /// 選択行（アクセント色）の上での地の白の濃さ。
+        /// 選択行の上での地に重ねる、文字と反対の色（白い文字なら黒）の濃さ。
         static let selectedFillOpacity: Double = 0.2
         /// 通常の行での地の primary の濃さ。
         static let fillOpacity: Double = 0.08
