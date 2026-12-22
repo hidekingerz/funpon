@@ -48,6 +48,32 @@ public final class HUD {
         }
     }
 
+    /// 1 回の表示を指す札。`show` が返す。`hide(_:)` に渡すと、その表示がまだ出ているときだけ消す。
+    public struct Presentation: Equatable, Sendable {
+        let id: Int
+    }
+
+    /// いま出ている表示の札を持つ。続けて出すと、前の札は今の表示を指さなくなる。
+    struct Presentations {
+        private(set) var current: Presentation?
+        private var lastID = 0
+
+        mutating func begin() -> Presentation {
+            lastID += 1
+            let presentation = Presentation(id: lastID)
+            current = presentation
+            return presentation
+        }
+
+        mutating func end() {
+            current = nil
+        }
+
+        func isCurrent(_ presentation: Presentation) -> Bool {
+            current == presentation
+        }
+    }
+
     /// 1 行に収める文言の幅の上限。これを超える文は折り返す。
     nonisolated static let maxTextWidth: CGFloat = 520
     /// 消えるときのフェードの長さ（秒）。
@@ -89,6 +115,7 @@ public final class HUD {
     /// 表示中の消去タイマー。次の表示の前に必ず cancel する。
     private var hideTask: Task<Void, Never>?
     private var phase: Phase = .hidden
+    private var presentations = Presentations()
 
     public init() {
         panel = NSPanel(
@@ -121,31 +148,38 @@ public final class HUD {
 
     /// 結果を出し、duration 後にフェードして消す。duration が nil なら文字数と重さで決める（`duration(for:style:)`）。
     /// マウスが上にあるあいだは消えない。クリックですぐ消える。VoiceOver で読み上げる。
-    public func show(_ text: String, style: Style, duration: Duration? = nil) {
-        present(text, icon: .symbol(style.symbolName), ignoresMouse: false)
+    ///
+    /// 返す札は、この表示だけをあとで消すときに `hide(_:)` へ渡す（例: 「⌘Z で戻せます」を、取り消せなくなったときに消す）。
+    @discardableResult
+    public func show(_ text: String, style: Style, duration: Duration? = nil) -> Presentation {
+        let presentation = present(text, icon: .symbol(style.symbolName), ignoresMouse: false)
         announce(text, priority: Self.announcementPriority(for: style))
         scheduleHide(after: duration ?? Self.duration(for: text, style: style))
         // 前の表示の上にマウスを置いたまま次が来たときは、出入りの知らせが来ないので、ここで止める。
         if panel.frame.contains(NSEvent.mouseLocation) {
             pause()
         }
+        return presentation
     }
 
     /// アイコンの名前で出す。`checkmark.circle`、`xmark.circle`、`exclamationmark.triangle` は
     /// 成功、失敗、一部だけ成功として扱う（`Style(symbolName:)`）。
-    public func show(_ text: String, symbolName: String, duration: Duration? = nil) {
+    @discardableResult
+    public func show(_ text: String, symbolName: String, duration: Duration? = nil) -> Presentation {
         show(text, style: Style(symbolName: symbolName), duration: duration)
     }
 
     /// 消えないまま出す。次の show か hide で置き換わる。下にある窓の操作を邪魔しないよう、マウスは素通しする。
     /// 1 秒を超えそうな処理の途中には `showProgress` を使う。
-    public func showPersistent(_ text: String, symbolName: String) {
+    @discardableResult
+    public func showPersistent(_ text: String, symbolName: String) -> Presentation {
         presentPersistent(text, icon: .symbol(symbolName))
     }
 
     /// 処理中の表示（「〇〇 を適用中…」など）。アイコンの代わりに回るインジケータを出す。
     /// 次の show か hide で置き換わる。マウスは素通しする。
-    public func showProgress(_ text: String) {
+    @discardableResult
+    public func showProgress(_ text: String) -> Presentation {
         presentPersistent(text, icon: .progress)
     }
 
@@ -154,7 +188,14 @@ public final class HUD {
         hideTask?.cancel()
         hideTask = nil
         phase = .hidden
+        presentations.end()
         panel.orderOut(nil)
+    }
+
+    /// presentation の表示がまだ出ているときだけ、すぐに消す。あとから出た別の表示は消さない。
+    public func hide(_ presentation: Presentation) {
+        guard presentations.isCurrent(presentation) else { return }
+        hide()
     }
 
     /// 可視領域 visible の中で、横は中央、下端は可視領域の高さの 2 割の位置。
@@ -179,8 +220,8 @@ public final class HUD {
         style.needsAttention ? .high : .medium
     }
 
-    private func presentPersistent(_ text: String, icon: HUDContent.Icon) {
-        present(text, icon: icon, ignoresMouse: true)
+    private func presentPersistent(_ text: String, icon: HUDContent.Icon) -> Presentation {
+        let presentation = present(text, icon: icon, ignoresMouse: true)
         announce(text, priority: .medium)
         phase = .persistent
         hideTask = Task { [weak self] in
@@ -189,9 +230,10 @@ public final class HUD {
             Self.logger.warning("消えない HUD が上限の時間を過ぎたので消した。show か hide の呼び忘れ: \(text, privacy: .private(mask: .hash))")
             self?.fadeOut()
         }
+        return presentation
     }
 
-    private func present(_ text: String, icon: HUDContent.Icon, ignoresMouse: Bool) {
+    private func present(_ text: String, icon: HUDContent.Icon, ignoresMouse: Bool) -> Presentation {
         hideTask?.cancel()
         hideTask = nil
 
@@ -206,6 +248,7 @@ public final class HUD {
         // フェードの途中で次を出したときも、すぐ見えるようにする。
         panel.alphaValue = 1
         panel.orderFrontRegardless()
+        return presentations.begin()
     }
 
     /// VoiceOver に文言を読み上げさせる。HUD は前面に出ないので、知らせないと読まれない。
@@ -262,6 +305,7 @@ public final class HUD {
             Task { @MainActor in
                 guard let self, case .fading = self.phase else { return }
                 self.phase = .hidden
+                self.presentations.end()
                 self.panel.orderOut(nil)
             }
         }

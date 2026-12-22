@@ -68,6 +68,22 @@ struct HUDTests {
         #expect(HUD.resumeDelay(remaining: .zero) == .seconds(1))
     }
 
+    @Test func 表示の札はいま出ている表示だけを指す() {
+        var presentations = HUD.Presentations()
+        let first = presentations.begin()
+        #expect(presentations.isCurrent(first))
+
+        // 続けて出すと、前の表示の札は今の表示を指さない。
+        let second = presentations.begin()
+        #expect(first != second)
+        #expect(!presentations.isCurrent(first))
+        #expect(presentations.isCurrent(second))
+
+        // 消えたあとは、どの札も今の表示を指さない。
+        presentations.end()
+        #expect(!presentations.isCurrent(second))
+    }
+
     @Test func 寸法() {
         #expect(HUD.maxTextWidth == 520)
         #expect(HUD.fadeDuration == 0.3)
