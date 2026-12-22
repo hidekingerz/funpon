@@ -5,6 +5,16 @@ import Testing
 
 @MainActor
 struct SettingsWindowTests {
+    @Test func コマンドWだけが閉じるキー() {
+        #expect(SettingsWindow.isCloseShortcut(characters: "w", modifiers: .command))
+        #expect(SettingsWindow.isCloseShortcut(characters: "W", modifiers: [.command, .capsLock]))
+        #expect(!SettingsWindow.isCloseShortcut(characters: "w", modifiers: [.command, .shift]))
+        #expect(!SettingsWindow.isCloseShortcut(characters: "w", modifiers: [.command, .option]))
+        #expect(!SettingsWindow.isCloseShortcut(characters: "w", modifiers: []))
+        #expect(!SettingsWindow.isCloseShortcut(characters: "q", modifiers: .command))
+        #expect(!SettingsWindow.isCloseShortcut(characters: nil, modifiers: .command))
+    }
+
     @Test func 高さを変えても上端は動かない() {
         let current = NSRect(x: 100, y: 400, width: 420, height: 337)
         let grown = SettingsWindow.frame(resizing: current, contentHeightDelta: 164)

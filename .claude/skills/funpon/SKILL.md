@@ -9,9 +9,9 @@ fuda と tatami を同じ感覚で使えるようにするためのスキル。�
 
 ## 手順
 
-1. **`design-system.md` を読む。** 触る場所（窓、文字サイズ、タブの切り替え、一覧の行、フッター、キー、右クリックメニュー、設定タブ、入口とメインメニュー、メニューバー、文言）の節を必ず読む。
+1. **`design-system.md` を読む。** 触る場所（窓、文字サイズ、タブの切り替え、一覧の行、フッター、キー、右クリックメニュー、失敗の知らせ方、設定タブ、入口とメインメニュー、メニューバー、文言）の節を必ず読む。
 2. **Funpon の部品で済むかを確かめる。** 済むなら使う。アプリ側で同じものを作り直さない。
-   - `TextSize` と `funponTextScale`、`KeyHint`、`KeyChip`、`funponRowBackground(isSelected:)`、`.funponSecondary`、`TabSwitcher`、`Footer`、`OtherTabHint`、`TextRole` と `funponFont(_:)`、`HUD`、`FloatingPanel`、`SettingsWindow`、`funponSettingsForm(width:)`、`NSScreen.underMouse`
+   - `TextSize` と `funponTextScale`、`KeyHint`、`KeyChip`、`funponRowBackground(isSelected:)`、`.funponSecondary`、`TabSwitcher`、`Footer`、`OtherTabHint`、`PanelError`、`TextRole` と `funponFont(_:)`、`HUD`、`FloatingPanel`、`SettingsWindow`、`funponSettingsForm(width:)`、`NSScreen.underMouse`
 3. **文書の決まりに沿っているかを確かめる。** キーの割り当て、フッターの並び、メニューの並び、文言（体言止め、HUD のアイコン）を照らし合わせる。
 4. **文書にない新しい要素なら、もう片方のアプリにも入れるかをユーザーに聞く。** 勝手に片方だけに足さない。
 5. **決まった内容を funpon に足す。** 部品なら `Sources/Funpon` に、決まりなら `design-system.md` に足す。funpon の PR を先に作り、版を上げてから、アプリで取り込む。部品の見た目が変わるなら、スナップショットを撮り直して画像の差分を PR に載せる（`design-system.md` の「変更の手順」）。新しい部品には、`Sources/Funpon/Catalog.swift` に見本と `#Preview` を、`Tests/FunponTests/SnapshotTests.swift` にスナップショットを足す。

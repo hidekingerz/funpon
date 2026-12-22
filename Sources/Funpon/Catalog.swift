@@ -101,6 +101,19 @@ enum Catalog {
         }
     }
 
+    /// パネルの中に出すエラー。1 文と、折り返す 2 文。
+    struct PanelErrors: View {
+        @Environment(\.funponTextScale) private var scale
+
+        var body: some View {
+            VStack(spacing: 8) {
+                PanelError(message: "キーワード「sig」は、ほかのスニペットで使っています")
+                PanelError(message: "一覧を読み込めませんでした。fuda を再起動してください。続くときは、設定の「履歴」から保存先を確かめてください。")
+            }
+            .frame(width: 400 * scale)
+        }
+    }
+
     /// HUD の中身。成功、失敗、一部だけ成功、処理中、折り返す長い文言。
     struct HUDs: View {
         @Environment(\.funponTextScale) private var scale
@@ -160,5 +173,6 @@ enum Catalog {
 #Preview("一覧の行・特大") { Catalog.Rows().padding().environment(\.funponTextScale, TextSize.extraLarge.scale) }
 #Preview("空の状態") { Catalog.EmptyStates().padding() }
 #Preview("空の状態・特大") { Catalog.EmptyStates().padding().environment(\.funponTextScale, TextSize.extraLarge.scale) }
+#Preview("パネルの中のエラー") { Catalog.PanelErrors().padding() }
 #Preview("HUD") { Catalog.HUDs().padding() }
 #Preview("HUD・特大") { Catalog.HUDs().padding().environment(\.funponTextScale, TextSize.extraLarge.scale) }
