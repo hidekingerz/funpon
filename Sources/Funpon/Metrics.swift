@@ -56,6 +56,13 @@ enum Metrics {
         static let onlyMatchFillOpacity: Double = 0.2
     }
 
+    enum SectionHeader {
+        /// 前のまとまりとの間。
+        static let topPadding: CGFloat = 8
+        /// 見出しと、その下の行との間。
+        static let bottomPadding: CGFloat = 2
+    }
+
     enum PanelError {
         /// アイコンと文言の間。
         static let spacing: CGFloat = 6

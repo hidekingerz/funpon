@@ -75,6 +75,11 @@ struct ViewMetricsTests {
         #expect(OtherTabHint.message(tabLabel: "区画", count: 3, isOnlyMatch: true) == "区画に 3 件あります")
     }
 
+    @Test func まとまりの見出しの寸法() {
+        #expect(Metrics.SectionHeader.topPadding == 8)
+        #expect(Metrics.SectionHeader.bottomPadding == 2)
+    }
+
     @Test func パネルの中のエラーの寸法() {
         #expect(Metrics.PanelError.spacing == 6)
         #expect(Metrics.PanelError.horizontalPadding == 12)
