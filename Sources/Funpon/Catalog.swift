@@ -87,6 +87,20 @@ enum Catalog {
         }
     }
 
+    /// まとまりの見出しを挟んだ一覧。
+    struct SectionedRows: View {
+        var body: some View {
+            VStack(spacing: 2) {
+                SectionHeader("お気に入り")
+                Row(title: "左半分", detail: "区画", key: "⌃⌥←", isSelected: true)
+                Row(title: "右半分", detail: "区画", key: "⌃⌥→", isSelected: false)
+                SectionHeader("すべての区画")
+                Row(title: "左 1/3", detail: "区画", key: nil, isSelected: false)
+                Row(title: "中央", detail: "区画", key: nil, isSelected: false)
+            }
+        }
+    }
+
     /// 空の状態。初めて使うときと、検索で見つからないとき。
     struct EmptyStates: View {
         @Environment(\.funponTextScale) private var scale
@@ -171,6 +185,7 @@ enum Catalog {
 #Preview("キーのチップ") { Catalog.KeyChips().padding() }
 #Preview("一覧の行") { Catalog.Rows().padding() }
 #Preview("一覧の行・特大") { Catalog.Rows().padding().environment(\.funponTextScale, TextSize.extraLarge.scale) }
+#Preview("まとまりの見出し") { Catalog.SectionedRows().padding() }
 #Preview("空の状態") { Catalog.EmptyStates().padding() }
 #Preview("空の状態・特大") { Catalog.EmptyStates().padding().environment(\.funponTextScale, TextSize.extraLarge.scale) }
 #Preview("パネルの中のエラー") { Catalog.PanelErrors().padding() }

@@ -52,6 +52,11 @@ struct SnapshotTests {
         snapshot(Catalog.Rows(), size: size, appearance: appearance)
     }
 
+    @Test(arguments: cases)
+    func まとまりの見出し(size: TextSize, appearance: Appearance) {
+        snapshot(Catalog.SectionedRows(), size: size, appearance: appearance)
+    }
+
     /// 白い文字では比が足りないアクセント色。文字が黒になる。
     @Test(arguments: Appearance.allCases)
     func 一覧の行_黄のアクセント(appearance: Appearance) {

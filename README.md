@@ -50,6 +50,7 @@ packages:
 | `Footer(count:status:hints:)` | パネルのフッター。キーのヒントを左、今の状態の表示と件数を右に出す |
 | `OtherTabHint(tabLabel:count:isOnlyMatch:showsKey:action:)` | 検索中に、ほかのタブにも一致があることを知らせる帯 |
 | `TextRole`、`View.funponFont(_:)` | 行の見出し、補足、フッター、タブ、検索欄のフォントの大きさ |
+| `SectionHeader(_:)` | 一覧の中のまとまりの見出し |
 | `PanelError(message:)` | パネルの中に出すエラー。アイコンと文言で示し、VoiceOver で読み上げる |
 | `EmptyState(symbolName:message:)` | 一覧が空のときの表示。検索で見つからないときは `EmptyState.noMatches` |
 | `HUD` | 結果を画面の下寄りに短く出す窓。成功・失敗・一部だけ成功で時間を変え、VoiceOver で読み上げる |
