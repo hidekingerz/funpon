@@ -4,6 +4,7 @@ import Testing
 @testable import Funpon
 
 /// design-system.md に書いた寸法と、部品が使う定数が食い違わないことを確かめる。
+@MainActor
 struct ViewMetricsTests {
     @Test func キーのヒントの寸法() {
         #expect(Metrics.KeyHint.fontSize == 10)
