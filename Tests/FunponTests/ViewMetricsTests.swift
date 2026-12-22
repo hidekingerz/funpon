@@ -88,6 +88,11 @@ struct ViewMetricsTests {
         #expect(PanelError.symbolName == "exclamationmark.triangle.fill")
     }
 
+    @Test func 行はボタンで選択中の行には選択中の属性が付く() {
+        #expect(RowBackground.accessibilityTraits(isSelected: true) == [.isButton, .isSelected])
+        #expect(RowBackground.accessibilityTraits(isSelected: false) == .isButton)
+    }
+
     @Test func 空の状態の寸法() {
         #expect(Metrics.EmptyState.iconSize == 28)
         #expect(Metrics.EmptyState.textSize == 13)

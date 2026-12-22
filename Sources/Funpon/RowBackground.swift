@@ -7,6 +7,9 @@ extension View {
     /// 見出しは色を指定せずに書く。補足は `.foregroundStyle(.funponSecondary)` で書く。
     /// 中身で `Color.white` などの色を直接指定しない。`.secondary` も使わない（選択中に薄くなり、比が足りなくなる）。
     ///
+    /// VoiceOver には、行を 1 つのボタンとして伝える（中身の文字をまとめて読む）。選択中の行には、選択中の属性を付ける。
+    /// 読み方を変えたいときは、この修飾子のあとに `.accessibilityElement(children: .ignore)` と `.accessibilityLabel` を付ける。
+    ///
     /// 窓が前面でないときの選択の色（unemphasized）は持たない。パネルはキーを失うと閉じるため（design-system.md）。
     public func funponRowBackground(isSelected: Bool) -> some View {
         modifier(RowBackground(isSelected: isSelected))
@@ -32,6 +35,13 @@ struct RowBackground: ViewModifier {
                     .fill(Self.fill(isSelected: isSelected, isHovered: isHovered || showsHover, colors: colors))
             )
             .onHover { isHovered = $0 }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(Self.accessibilityTraits(isSelected: isSelected))
+    }
+
+    /// 行はボタンとして伝える。選択中の行には、選択中の属性を足す。
+    static func accessibilityTraits(isSelected: Bool) -> AccessibilityTraits {
+        isSelected ? [.isButton, .isSelected] : .isButton
     }
 
     /// 選択はホバーより強い。
