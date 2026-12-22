@@ -34,6 +34,19 @@ enum Catalog {
         }
     }
 
+    /// フォームのフッター。件数は出さない。
+    struct FooterForForm: View {
+        @Environment(\.funponTextScale) private var scale
+
+        var body: some View {
+            Footer(count: nil) {
+                KeyHint(key: "⌘S", label: "保存")
+                KeyHint(key: "esc", label: "キャンセル")
+            }
+            .frame(width: 520 * scale)
+        }
+    }
+
     /// タブの切り替え。2 つのタブと 3 つのタブ。
     struct TabSwitchers: View {
         var body: some View {
@@ -198,6 +211,7 @@ enum Catalog {
 #Preview("キーのヒント") { Catalog.KeyHints().padding() }
 #Preview("キーのヒント・特大") { Catalog.KeyHints().padding().environment(\.funponTextScale, TextSize.extraLarge.scale) }
 #Preview("フッターの状態の表示") { Catalog.FooterWithStatus().padding() }
+#Preview("フォームのフッター") { Catalog.FooterForForm().padding() }
 #Preview("タブの切り替え") { Catalog.TabSwitchers().padding() }
 #Preview("ほかのタブの件数の帯") { Catalog.OtherTabHints().padding() }
 #Preview("キーのチップ") { Catalog.KeyChips().padding() }

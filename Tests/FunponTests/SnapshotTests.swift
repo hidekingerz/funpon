@@ -32,6 +32,11 @@ struct SnapshotTests {
         snapshot(Catalog.FooterWithStatus(), size: .standard, appearance: appearance)
     }
 
+    @Test(arguments: Appearance.allCases)
+    func フォームのフッター(appearance: Appearance) {
+        snapshot(Catalog.FooterForForm(), size: .standard, appearance: appearance)
+    }
+
     @Test(arguments: cases)
     func タブの切り替え(size: TextSize, appearance: Appearance) {
         snapshot(Catalog.TabSwitchers(), size: size, appearance: appearance)
