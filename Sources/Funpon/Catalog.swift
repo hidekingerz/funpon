@@ -12,7 +12,7 @@ enum Catalog {
                 KeyHint(key: "⏎", label: "適用")
                 KeyHint(key: "⌘D", label: "お気に入り")
                 KeyHint(key: "⌘E", label: "編集")
-                KeyHint(key: "⇥", label: "セット")
+                KeyHint.nextTab("セット")
                 KeyHint(key: "esc", label: "閉じる")
             }
             .frame(width: 520 * scale)
@@ -27,7 +27,7 @@ enum Catalog {
             Footer(count: 0, status: "よく使う順") {
                 KeyHint(key: "⏎", label: "貼り付け")
                 KeyHint(key: "⇧⏎", label: "コピー")
-                KeyHint(key: "⇥", label: "スニペット")
+                KeyHint.nextTab("スニペット")
                 KeyHint(key: "esc", label: "閉じる")
             }
             .frame(width: 520 * scale)
@@ -113,7 +113,7 @@ enum Catalog {
                 HUDContent(icon: .progress, text: "「作業」を適用中…", scale: scale, onTap: {})
                 HUDContent(
                     icon: .symbol("exclamationmark.triangle"),
-                    text: "「作業」の 5 つのうち 3 つを配置しました。Safari と メモ は起動していないため飛ばしました。",
+                    text: "「作業」の 5 つのうち 3 つを配置しました。Safari とメモは起動していないため飛ばしました。",
                     scale: scale,
                     onTap: {}
                 )

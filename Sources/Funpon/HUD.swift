@@ -181,7 +181,7 @@ public final class HUD {
         presentPersistent(text, icon: .symbol(symbolName))
     }
 
-    /// 処理中の表示（「〇〇 を適用中…」など）。アイコンの代わりに回るインジケータを出す。
+    /// 処理中の表示（「「作業」を適用中…」など）。アイコンの代わりに回るインジケータを出す。
     /// 次の show か hide で置き換わる。マウスは素通しする。
     @discardableResult
     public func showProgress(_ text: String) -> Presentation {

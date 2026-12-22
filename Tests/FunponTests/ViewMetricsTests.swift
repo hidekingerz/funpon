@@ -13,6 +13,11 @@ struct ViewMetricsTests {
         #expect(Metrics.KeyHint.spacing == 4)
     }
 
+    @Test func タブのヒントは行き先の名前にへを付ける() {
+        #expect(KeyHint.nextTabLabel("セット") == "セットへ")
+        #expect(KeyHint.nextTabLabel("スニペット") == "スニペットへ")
+    }
+
     @Test func キーのチップの寸法() {
         #expect(Metrics.KeyChip.fontSize == 11)
         #expect(Metrics.KeyChip.horizontalPadding == 6)

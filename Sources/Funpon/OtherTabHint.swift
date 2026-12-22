@@ -32,7 +32,7 @@ public struct OtherTabHint: View {
                 Text(Self.message(tabLabel: tabLabel, count: count, isOnlyMatch: isOnlyMatch))
                     .foregroundStyle(isOnlyMatch ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                 if showsKey {
-                    KeyHint(key: "⇥", label: "切り替え")
+                    KeyHint.nextTab(tabLabel)
                 }
                 Spacer()
             }
