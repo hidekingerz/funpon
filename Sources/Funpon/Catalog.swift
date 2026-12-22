@@ -8,19 +8,55 @@ enum Catalog {
         @Environment(\.funponTextScale) private var scale
 
         var body: some View {
-            HStack(spacing: 14) {
+            Footer(count: 12) {
                 KeyHint(key: "⏎", label: "適用")
                 KeyHint(key: "⌘D", label: "お気に入り")
                 KeyHint(key: "⌘E", label: "編集")
                 KeyHint(key: "⇥", label: "セット")
                 KeyHint(key: "esc", label: "閉じる")
-                Spacer(minLength: 24)
-                Text("12 件")
-                    .foregroundStyle(.secondary)
             }
-            .font(.system(size: 11 * scale))
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
+            .frame(width: 520 * scale)
+        }
+    }
+
+    /// フッターに、今の状態の表示（並び順の名前）を出したとき。
+    struct FooterWithStatus: View {
+        @Environment(\.funponTextScale) private var scale
+
+        var body: some View {
+            Footer(count: 0, status: "よく使う順") {
+                KeyHint(key: "⏎", label: "貼り付け")
+                KeyHint(key: "⇧⏎", label: "コピー")
+                KeyHint(key: "⇥", label: "スニペット")
+                KeyHint(key: "esc", label: "閉じる")
+            }
+            .frame(width: 520 * scale)
+        }
+    }
+
+    /// タブの切り替え。2 つのタブと 3 つのタブ。
+    struct TabSwitchers: View {
+        var body: some View {
+            VStack(alignment: .leading, spacing: 12) {
+                TabSwitcher([.init(0, label: "セット"), .init(1, label: "区画")], selection: .constant(1))
+                TabSwitcher(
+                    [.init(0, label: "履歴"), .init(1, label: "スニペット"), .init(2, label: "アクション")],
+                    selection: .constant(0)
+                )
+            }
+        }
+    }
+
+    /// ほかのタブの件数の帯。今のタブにも一致があるときと、ないとき。
+    struct OtherTabHints: View {
+        @Environment(\.funponTextScale) private var scale
+
+        var body: some View {
+            VStack(spacing: 8) {
+                OtherTabHint(tabLabel: "セット", count: 1, isOnlyMatch: false) {}
+                OtherTabHint(tabLabel: "区画", count: 3, isOnlyMatch: true) {}
+                OtherTabHint(tabLabel: "アクション", count: 2, isOnlyMatch: false, showsKey: false) {}
+            }
             .frame(width: 520 * scale)
         }
     }
@@ -95,9 +131,9 @@ enum Catalog {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.system(size: 13 * scale))
+                        .funponFont(.rowTitle)
                     Text(detail)
-                        .font(.system(size: 11 * scale))
+                        .funponFont(.rowDetail)
                         .foregroundStyle(.funponSecondary)
                 }
                 Spacer()
@@ -113,6 +149,9 @@ enum Catalog {
 
 #Preview("キーのヒント") { Catalog.KeyHints().padding() }
 #Preview("キーのヒント・特大") { Catalog.KeyHints().padding().environment(\.funponTextScale, TextSize.extraLarge.scale) }
+#Preview("フッターの状態の表示") { Catalog.FooterWithStatus().padding() }
+#Preview("タブの切り替え") { Catalog.TabSwitchers().padding() }
+#Preview("ほかのタブの件数の帯") { Catalog.OtherTabHints().padding() }
 #Preview("キーのチップ") { Catalog.KeyChips().padding() }
 #Preview("一覧の行") { Catalog.Rows().padding() }
 #Preview("一覧の行・特大") { Catalog.Rows().padding().environment(\.funponTextScale, TextSize.extraLarge.scale) }
