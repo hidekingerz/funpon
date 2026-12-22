@@ -30,6 +30,32 @@ enum Metrics {
         static let hoverFillOpacity: Double = 0.06
     }
 
+    enum TabSwitcher {
+        static let horizontalPadding: CGFloat = 10
+        static let verticalPadding: CGFloat = 4
+        static let cornerRadius: CGFloat = 5
+        /// タブとタブの間。
+        static let spacing: CGFloat = 2
+    }
+
+    enum Footer {
+        /// ヒントとヒントの間。
+        static let spacing: CGFloat = 14
+        static let horizontalPadding: CGFloat = 12
+        static let verticalPadding: CGFloat = 6
+    }
+
+    enum OtherTabHint {
+        /// 文言とキーのヒントの間。
+        static let spacing: CGFloat = 6
+        static let horizontalPadding: CGFloat = 12
+        static let verticalPadding: CGFloat = 5
+        /// 帯の地のアクセント色の濃さ。
+        static let fillOpacity: Double = 0.08
+        /// 今のタブに一致する項目がないときの、帯の地のアクセント色の濃さ。
+        static let onlyMatchFillOpacity: Double = 0.2
+    }
+
     enum EmptyState {
         static let iconSize: CGFloat = 28
         static let textSize: CGFloat = 13

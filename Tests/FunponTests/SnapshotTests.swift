@@ -27,6 +27,21 @@ struct SnapshotTests {
         snapshot(Catalog.KeyHints(), size: size, appearance: appearance)
     }
 
+    @Test(arguments: Appearance.allCases)
+    func フッターの状態の表示(appearance: Appearance) {
+        snapshot(Catalog.FooterWithStatus(), size: .standard, appearance: appearance)
+    }
+
+    @Test(arguments: cases)
+    func タブの切り替え(size: TextSize, appearance: Appearance) {
+        snapshot(Catalog.TabSwitchers(), size: size, appearance: appearance)
+    }
+
+    @Test(arguments: cases)
+    func ほかのタブの件数の帯(size: TextSize, appearance: Appearance) {
+        snapshot(Catalog.OtherTabHints(), size: size, appearance: appearance)
+    }
+
     @Test(arguments: cases)
     func キーのチップ(size: TextSize, appearance: Appearance) {
         snapshot(Catalog.KeyChips(), size: size, appearance: appearance)

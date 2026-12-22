@@ -24,7 +24,7 @@ fuda と tatami で共有する、macOS 向けのデザインシステムです�
 Swift Package Manager:
 
 ```swift
-.package(url: "https://github.com/hidekingerz/funpon.git", from: "0.3.0")
+.package(url: "https://github.com/hidekingerz/funpon.git", from: "0.4.0")
 ```
 
 XcodeGen（`project.yml`）:
@@ -33,7 +33,7 @@ XcodeGen（`project.yml`）:
 packages:
   Funpon:
     url: https://github.com/hidekingerz/funpon.git
-    from: 0.3.0
+    from: 0.4.0
 ```
 
 ## 部品
@@ -46,6 +46,10 @@ packages:
 | `KeyChip(label:isSelected:)` | 行に出す割当キーのチップ |
 | `View.funponRowBackground(isSelected:)` | 一覧の行の余白と、選択時とマウスが載ったときの背景。選択中の文字色も決める（地との比は 4.5:1 以上） |
 | `ShapeStyle.funponSecondary` | 一覧の行の補足の文字色。選択中の行でも読める色になる |
+| `TabSwitcher(_:selection:)` | パネルのタブの切り替え。選択中のタブは、選択行と同じ色になる |
+| `Footer(count:status:hints:)` | パネルのフッター。キーのヒントを左、今の状態の表示と件数を右に出す |
+| `OtherTabHint(tabLabel:count:isOnlyMatch:showsKey:action:)` | 検索中に、ほかのタブにも一致があることを知らせる帯 |
+| `TextRole`、`View.funponFont(_:)` | 行の見出し、補足、フッター、タブ、検索欄のフォントの大きさ |
 | `EmptyState(symbolName:message:)` | 一覧が空のときの表示。検索で見つからないときは `EmptyState.noMatches` |
 | `HUD` | 結果を画面の下寄りに短く出す窓。成功・失敗・一部だけ成功で時間を変え、VoiceOver で読み上げる |
 | `FloatingPanel` | パネルやピッカーの窓（アプリが継承する） |

@@ -37,6 +37,39 @@ struct ViewMetricsTests {
         #expect(RowBackground.fill(isSelected: false, isHovered: false, colors: colors) == .clear)
     }
 
+    @Test func フォントの目安() {
+        #expect(TextRole.rowTitle.size == 13)
+        #expect(TextRole.rowDetail.size == 11)
+        #expect(TextRole.footer.size == 11)
+        #expect(TextRole.tab.size == 12)
+        #expect(TextRole.search.size == 16)
+    }
+
+    @Test func タブの切り替えの寸法() {
+        #expect(Metrics.TabSwitcher.horizontalPadding == 10)
+        #expect(Metrics.TabSwitcher.verticalPadding == 4)
+        #expect(Metrics.TabSwitcher.cornerRadius == 5)
+        #expect(Metrics.TabSwitcher.spacing == 2)
+    }
+
+    @Test func フッターの寸法と件数() {
+        #expect(Metrics.Footer.spacing == 14)
+        #expect(Metrics.Footer.horizontalPadding == 12)
+        #expect(Metrics.Footer.verticalPadding == 6)
+        #expect(Footer<EmptyView>.countText(0) == "0 件")
+        #expect(Footer<EmptyView>.countText(12) == "12 件")
+    }
+
+    @Test func ほかのタブの件数の帯の寸法と文言() {
+        #expect(Metrics.OtherTabHint.spacing == 6)
+        #expect(Metrics.OtherTabHint.horizontalPadding == 12)
+        #expect(Metrics.OtherTabHint.verticalPadding == 5)
+        #expect(Metrics.OtherTabHint.fillOpacity == 0.08)
+        #expect(Metrics.OtherTabHint.onlyMatchFillOpacity == 0.2)
+        #expect(OtherTabHint.message(tabLabel: "セット", count: 1, isOnlyMatch: false) == "セットにも 1 件あります")
+        #expect(OtherTabHint.message(tabLabel: "区画", count: 3, isOnlyMatch: true) == "区画に 3 件あります")
+    }
+
     @Test func 空の状態の寸法() {
         #expect(Metrics.EmptyState.iconSize == 28)
         #expect(Metrics.EmptyState.textSize == 13)
