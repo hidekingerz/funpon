@@ -68,6 +68,12 @@ struct SnapshotTests {
         snapshot(Catalog.HUDs(), size: .standard, appearance: appearance)
     }
 
+    /// HUD にも文字サイズの倍率を掛ける。標準は上の `HUDの中身` で撮る。
+    @Test(arguments: [TextSize.large, .extraLarge])
+    func HUDの中身_文字サイズ(size: TextSize) {
+        snapshot(Catalog.HUDs(), size: size, appearance: .light)
+    }
+
     /// macOS の既定のアクセント色（青）。テストを動かす Mac の設定で画像が変わらないよう、色を決めて撮る。
     static let blue = Color(red: 0, green: 122.0 / 255, blue: 1)
     static let yellow = Color(red: 1, green: 199.0 / 255, blue: 38.0 / 255)

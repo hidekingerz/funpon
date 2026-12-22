@@ -84,6 +84,11 @@ struct HUDTests {
         #expect(!presentations.isCurrent(second))
     }
 
+    @Test func 幅の上限は文言の幅に倍率を掛ける() {
+        #expect(HUD.maxWidth(scale: 1.0) == 564)
+        #expect(HUD.maxWidth(scale: 1.4) == 772)
+    }
+
     @Test func 寸法() {
         #expect(HUD.maxTextWidth == 520)
         #expect(HUD.fadeDuration == 0.3)

@@ -116,8 +116,13 @@ public final class HUD {
     private var hideTask: Task<Void, Never>?
     private var phase: Phase = .hidden
     private var presentations = Presentations()
+    /// 出すたびに読む、文字サイズの倍率。
+    private let textScale: @MainActor () -> CGFloat
 
-    public init() {
+    /// - Parameter textScale: 文字サイズの倍率を返す。出すたびに呼ぶので、設定を変えたら次の表示から変わる。
+    ///   省くと 1.0。例: `HUD(textScale: { TextSize.current(key: "panelTextSize").scale })`
+    public init(textScale: @escaping @MainActor () -> CGFloat = { 1 }) {
+        self.textScale = textScale
         panel = NSPanel(
             contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true
         )
@@ -129,7 +134,7 @@ public final class HUD {
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
 
-        hosting = NSHostingController(rootView: HUDContent(icon: .symbol(""), text: "", onTap: {}))
+        hosting = NSHostingController(rootView: HUDContent(icon: .symbol(""), text: "", scale: 1, onTap: {}))
         hosting.sizingOptions = []
         panel.contentView = hosting.view
 
@@ -203,6 +208,11 @@ public final class HUD {
         CGPoint(x: visible.midX - size.width / 2, y: visible.minY + visible.height * 0.2)
     }
 
+    /// HUD の幅の上限。文言の幅の上限に倍率を掛け、左右の余白を足す。
+    nonisolated static func maxWidth(scale: CGFloat) -> CGFloat {
+        maxTextWidth * scale + Layout.horizontalPadding * 2
+    }
+
     /// 文字数と重さで決める表示時間。1 秒 + 1 字 0.1 秒を、2〜8 秒に収める（日本語は 1 秒に 7〜10 字ほど読む）。
     /// 失敗と一部だけ成功は 2 秒足し、上限は 10 秒。
     nonisolated public static func duration(for text: String, style: Style = .success) -> Duration {
@@ -237,12 +247,11 @@ public final class HUD {
         hideTask?.cancel()
         hideTask = nil
 
-        hosting.rootView = HUDContent(icon: icon, text: text) { [weak self] in self?.hide() }
+        let scale = textScale()
+        hosting.rootView = HUDContent(icon: icon, text: text, scale: scale) { [weak self] in self?.hide() }
         panel.ignoresMouseEvents = ignoresMouse
 
-        let size = hosting.sizeThatFits(
-            in: CGSize(width: Self.maxTextWidth + Layout.horizontalPadding * 2, height: .greatestFiniteMagnitude)
-        )
+        let size = hosting.sizeThatFits(in: CGSize(width: Self.maxWidth(scale: scale), height: .greatestFiniteMagnitude))
         let visible = NSScreen.underMouse?.visibleFrame ?? .zero
         panel.setFrame(CGRect(origin: Self.origin(for: size, in: visible), size: size), display: true)
         // フェードの途中で次を出したときも、すぐ見えるようにする。
@@ -331,6 +340,8 @@ struct HUDContent: View {
 
     let icon: Icon
     let text: String
+    /// 文字サイズの倍率。アイコンと文言に掛ける。余白と角丸には掛けない。
+    let scale: CGFloat
     let onTap: () -> Void
 
     var body: some View {
@@ -339,16 +350,16 @@ struct HUDContent: View {
                 switch icon {
                 case .symbol(let name):
                     Image(systemName: name)
-                        .font(.system(size: HUD.Layout.iconSize))
+                        .font(.system(size: HUD.Layout.iconSize * scale))
                 case .progress:
                     ProgressView()
                         .controlSize(.small)
-                        .frame(width: HUD.Layout.iconSize, height: HUD.Layout.iconSize)
+                        .frame(width: HUD.Layout.iconSize * scale, height: HUD.Layout.iconSize * scale)
                 }
             }
             .accessibilityHidden(true)
             Text(text)
-                .font(.system(size: HUD.Layout.textSize, weight: .medium))
+                .font(.system(size: HUD.Layout.textSize * scale, weight: .medium))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, HUD.Layout.horizontalPadding)
