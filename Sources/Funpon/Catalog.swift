@@ -128,6 +128,18 @@ enum Catalog {
         }
     }
 
+    /// 権限タブの状態の行。満たしている、満たしていない、今は要らない。
+    struct StatusRows: View {
+        var body: some View {
+            VStack(spacing: 10) {
+                StatusRow("アクセシビリティ権限: 許可済み", state: .met)
+                StatusRow("アクセシビリティ権限: 未許可", state: .unmet, actionLabel: "システム設定を開く") {}
+                StatusRow("「デスクトップ N へ切り替え」のショートカット: 使うセットがないので不要", state: .notNeeded)
+            }
+            .frame(width: 480)
+        }
+    }
+
     /// HUD の中身。成功、失敗、一部だけ成功、処理中、折り返す長い文言。
     struct HUDs: View {
         @Environment(\.funponTextScale) private var scale
@@ -189,5 +201,6 @@ enum Catalog {
 #Preview("空の状態") { Catalog.EmptyStates().padding() }
 #Preview("空の状態・特大") { Catalog.EmptyStates().padding().environment(\.funponTextScale, TextSize.extraLarge.scale) }
 #Preview("パネルの中のエラー") { Catalog.PanelErrors().padding() }
+#Preview("権限タブの状態の行") { Catalog.StatusRows().padding() }
 #Preview("HUD") { Catalog.HUDs().padding() }
 #Preview("HUD・特大") { Catalog.HUDs().padding().environment(\.funponTextScale, TextSize.extraLarge.scale) }

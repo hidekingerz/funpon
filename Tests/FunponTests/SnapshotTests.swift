@@ -73,6 +73,12 @@ struct SnapshotTests {
         snapshot(Catalog.PanelErrors(), size: size, appearance: appearance)
     }
 
+    /// 設定ウインドウの中身なので、文字サイズの倍率は掛からない。
+    @Test(arguments: Appearance.allCases)
+    func 権限タブの状態の行(appearance: Appearance) {
+        snapshot(Catalog.StatusRows(), size: .standard, appearance: appearance)
+    }
+
     @Test(arguments: Appearance.allCases)
     func HUDの中身(appearance: Appearance) {
         snapshot(Catalog.HUDs(), size: .standard, appearance: appearance)
