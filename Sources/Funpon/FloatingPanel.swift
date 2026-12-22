@@ -1,6 +1,6 @@
 import AppKit
 
-/// パネルやピッカーを出す窓。信号ボタン付きで、タイトルバーは透明、背景をドラッグして動かせる。
+/// パネルやピッカーを出す窓。閉じるボタンだけを出し、タイトルバーは透明、背景をドラッグして動かせる。
 ///
 /// キー操作、閉じる条件、閉じたときに元のアプリへ戻す処理は、アプリ側のサブクラスか持ち主が持つ。
 /// 表示（`makeKeyAndOrderFront`、`NSApp.activate()`）もアプリが行う。
@@ -28,6 +28,9 @@ open class FloatingPanel: NSPanel {
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
+        // しまうボタンと拡大ボタンは使えない（灰色で出る）ので隠す。閉じるボタンは、マウスで閉じる手段として残す。
+        standardWindowButton(.miniaturizeButton)?.isHidden = true
+        standardWindowButton(.zoomButton)?.isHidden = true
     }
 
     /// 非アクティブ化パネルでもキーウィンドウになれるようにする。

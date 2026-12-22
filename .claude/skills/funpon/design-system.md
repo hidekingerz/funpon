@@ -5,7 +5,7 @@ fuda と tatami を同じ感覚で使えるようにするための決まり。�
 - コードで縛れるもの（寸法、部品、窓の作り）は Funpon の部品を使う。アプリ側で同じものを作り直さない。
 - コードで縛れないもの（キー、文言、メニューの並び、設定タブの構成）は、この文書の決まりに従う。
 
-版: v0.4.4
+版: v0.4.5
 
 ---
 
@@ -14,7 +14,7 @@ fuda と tatami を同じ感覚で使えるようにするための決まり。�
 ### パネル
 
 - 部品: `FloatingPanel`（`NSPanel` のサブクラス。アプリが継承する）
-- 窓: titled、fullSizeContentView、closable。タイトルは隠し、タイトルバーは透明。背景のドラッグで動かせる。level は floating。collectionBehavior は canJoinAllSpaces、fullScreenAuxiliary、transient。key にはなれるが main にはならない。
+- 窓: titled、fullSizeContentView、closable。タイトルは隠し、タイトルバーは透明。信号ボタンは、閉じるボタンだけを出す（しまうボタンと拡大ボタンは使えないので隠す）。背景のドラッグで動かせる。level は floating。collectionBehavior は canJoinAllSpaces、fullScreenAuxiliary、transient。key にはなれるが main にはならない。
 - `activates` の使い分け:
   - `false`: 非アクティブ化パネル。呼び出し元のアプリのフォーカスを残す（fuda。貼り付け先を変えないため）。
   - `true`: アプリを前面に出す（tatami。検索欄に入力させるため）。
