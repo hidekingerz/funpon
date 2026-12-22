@@ -4,6 +4,16 @@ import Testing
 
 @MainActor
 struct FloatingPanelTests {
+    @Test func 使えない信号ボタンは隠す() {
+        for activates in [false, true] {
+            let panel = FloatingPanel(contentSize: CGSize(width: 520, height: 420), activates: activates)
+            #expect(panel.standardWindowButton(.miniaturizeButton)?.isHidden == true)
+            #expect(panel.standardWindowButton(.zoomButton)?.isHidden == true)
+            // 閉じるボタンは、マウスで閉じる手段として残す。
+            #expect(panel.standardWindowButton(.closeButton)?.isHidden == false)
+        }
+    }
+
     @Test func 大の大きさは基準の1点2倍() {
         #expect(FloatingPanel.size(base: CGSize(width: 560, height: 440), scale: 1.2) == CGSize(width: 672, height: 528))
     }
