@@ -56,6 +56,8 @@ struct ViewMetricsTests {
         #expect(Metrics.TabSwitcher.verticalPadding == 4)
         #expect(Metrics.TabSwitcher.cornerRadius == 5)
         #expect(Metrics.TabSwitcher.spacing == 2)
+        #expect(Metrics.TabSwitcher.containerPadding == 2)
+        #expect(Metrics.TabSwitcher.containerCornerRadius == 7)
     }
 
     @Test func フッターの寸法と件数() {
