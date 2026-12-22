@@ -56,6 +56,15 @@ enum Metrics {
         static let onlyMatchFillOpacity: Double = 0.2
     }
 
+    enum PanelError {
+        /// アイコンと文言の間。
+        static let spacing: CGFloat = 6
+        static let horizontalPadding: CGFloat = 12
+        static let verticalPadding: CGFloat = 5
+        /// 帯の地の赤の濃さ。
+        static let fillOpacity: Double = 0.12
+    }
+
     enum EmptyState {
         static let iconSize: CGFloat = 28
         static let textSize: CGFloat = 13

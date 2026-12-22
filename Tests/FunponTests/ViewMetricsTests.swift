@@ -75,6 +75,14 @@ struct ViewMetricsTests {
         #expect(OtherTabHint.message(tabLabel: "区画", count: 3, isOnlyMatch: true) == "区画に 3 件あります")
     }
 
+    @Test func パネルの中のエラーの寸法() {
+        #expect(Metrics.PanelError.spacing == 6)
+        #expect(Metrics.PanelError.horizontalPadding == 12)
+        #expect(Metrics.PanelError.verticalPadding == 5)
+        #expect(Metrics.PanelError.fillOpacity == 0.12)
+        #expect(PanelError.symbolName == "exclamationmark.triangle.fill")
+    }
+
     @Test func 空の状態の寸法() {
         #expect(Metrics.EmptyState.iconSize == 28)
         #expect(Metrics.EmptyState.textSize == 13)

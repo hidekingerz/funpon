@@ -58,7 +58,7 @@ public final class SettingsWindow {
     }
 
     private lazy var window: NSWindow = {
-        let window = NSWindow(contentViewController: tabController)
+        let window = ClosableWindow(contentViewController: tabController)
         window.styleMask = [.titled, .closable]
         window.toolbarStyle = .preference
         window.isReleasedWhenClosed = false
@@ -93,10 +93,28 @@ public final class SettingsWindow {
         NSRect(x: frame.minX, y: frame.minY - delta, width: frame.width, height: frame.height + delta)
     }
 
+    /// ⌘W か。設定ウインドウを閉じるキー。メインメニューに「閉じる」がなくても効くよう、窓が受ける。
+    nonisolated static func isCloseShortcut(characters: String?, modifiers: NSEvent.ModifierFlags) -> Bool {
+        characters?.lowercased() == "w"
+            && modifiers.intersection(.deviceIndependentFlagsMask).subtracting([.capsLock, .numericPad, .function]) == .command
+    }
+
     /// 0..<count に入る番号だけを返す。
     nonisolated static func clampedIndex(_ index: Int?, count: Int) -> Int? {
         guard let index, (0..<count).contains(index) else { return nil }
         return index
+    }
+}
+
+/// ⌘W で閉じる窓。
+private final class ClosableWindow: NSWindow {
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.type == .keyDown,
+           SettingsWindow.isCloseShortcut(characters: event.charactersIgnoringModifiers, modifiers: event.modifierFlags) {
+            performClose(nil)
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
     }
 }
 

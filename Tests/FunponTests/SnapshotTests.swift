@@ -63,6 +63,11 @@ struct SnapshotTests {
         snapshot(Catalog.EmptyStates(), size: size, appearance: appearance)
     }
 
+    @Test(arguments: cases)
+    func パネルの中のエラー(size: TextSize, appearance: Appearance) {
+        snapshot(Catalog.PanelErrors(), size: size, appearance: appearance)
+    }
+
     @Test(arguments: Appearance.allCases)
     func HUDの中身(appearance: Appearance) {
         snapshot(Catalog.HUDs(), size: .standard, appearance: appearance)
