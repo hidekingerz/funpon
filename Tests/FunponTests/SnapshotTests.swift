@@ -37,6 +37,12 @@ struct SnapshotTests {
         snapshot(Catalog.Rows(), size: size, appearance: appearance)
     }
 
+    /// 白い文字では比が足りないアクセント色。文字が黒になる。
+    @Test(arguments: Appearance.allCases)
+    func 一覧の行_黄のアクセント(appearance: Appearance) {
+        snapshot(Catalog.Rows(), size: .standard, appearance: appearance, accent: Self.yellow)
+    }
+
     @Test(arguments: cases)
     func 空の状態(size: TextSize, appearance: Appearance) {
         snapshot(Catalog.EmptyStates(), size: size, appearance: appearance)
@@ -47,13 +53,18 @@ struct SnapshotTests {
         snapshot(Catalog.HUDs(), size: .standard, appearance: appearance)
     }
 
+    /// macOS の既定のアクセント色（青）。テストを動かす Mac の設定で画像が変わらないよう、色を決めて撮る。
+    static let blue = Color(red: 0, green: 122.0 / 255, blue: 1)
+    static let yellow = Color(red: 1, green: 199.0 / 255, blue: 38.0 / 255)
+
     private func snapshot(
-        _ view: some View, size: TextSize, appearance: Appearance,
+        _ view: some View, size: TextSize, appearance: Appearance, accent: Color = SnapshotTests.blue,
         fileID: StaticString = #fileID, file: StaticString = #filePath,
         testName: String = #function, line: UInt = #line, column: UInt = #column
     ) {
         let hosting = NSHostingView(
             rootView: view
+                .environment(\.funponAccent, accent)
                 .environment(\.funponTextScale, size.scale)
                 .environment(\.colorScheme, appearance.colorScheme)
                 .padding(16)

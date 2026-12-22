@@ -98,14 +98,13 @@ enum Catalog {
                         .font(.system(size: 13 * scale))
                     Text(detail)
                         .font(.system(size: 11 * scale))
-                        .foregroundStyle(isSelected ? Color.white.opacity(0.8) : .secondary)
+                        .foregroundStyle(.funponSecondary)
                 }
                 Spacer()
                 if let key {
                     KeyChip(label: key, isSelected: isSelected)
                 }
             }
-            .foregroundStyle(isSelected ? Color.white : .primary)
             .modifier(RowBackground(isSelected: isSelected, showsHover: isHovered))
             .frame(width: 360 * scale)
         }
