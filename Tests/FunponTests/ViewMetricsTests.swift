@@ -105,6 +105,10 @@ struct ViewMetricsTests {
         #expect(Set(StatusRow.State.allCases.map(\.symbolName)).count == 3)
     }
 
+    @Test func 設定の注意書きのアイコン() {
+        #expect(SettingsAttention.symbolName == "exclamationmark.triangle.fill")
+    }
+
     @Test func 空の状態の寸法() {
         #expect(Metrics.EmptyState.iconSize == 28)
         #expect(Metrics.EmptyState.textSize == 13)
