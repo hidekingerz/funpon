@@ -49,5 +49,7 @@ public struct TabSwitcher<Value: Hashable>: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
+        .padding(Metrics.TabSwitcher.containerPadding)
+        .background(RoundedRectangle(cornerRadius: Metrics.TabSwitcher.containerCornerRadius).fill(.quaternary))
     }
 }

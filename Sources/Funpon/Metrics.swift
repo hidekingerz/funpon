@@ -36,6 +36,9 @@ enum Metrics {
         static let cornerRadius: CGFloat = 5
         /// タブとタブの間。
         static let spacing: CGFloat = 2
+        /// タブをまとめる外枠（quaternary の地）の、内側の余白。
+        static let containerPadding: CGFloat = 2
+        static let containerCornerRadius: CGFloat = 7
     }
 
     enum Footer {
