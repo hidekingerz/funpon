@@ -85,6 +85,11 @@ struct SnapshotTests {
     }
 
     @Test(arguments: Appearance.allCases)
+    func 設定の注意書きと補足(appearance: Appearance) {
+        snapshot(Catalog.SettingsNotes(), size: .standard, appearance: appearance)
+    }
+
+    @Test(arguments: Appearance.allCases)
     func HUDの中身(appearance: Appearance) {
         snapshot(Catalog.HUDs(), size: .standard, appearance: appearance)
     }

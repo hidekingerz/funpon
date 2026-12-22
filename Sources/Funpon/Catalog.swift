@@ -153,6 +153,19 @@ enum Catalog {
         }
     }
 
+    /// 設定の行の注意書き（利用者がすることがある）と、補足（知らせるだけ）。
+    struct SettingsNotes: View {
+        var body: some View {
+            VStack(alignment: .leading, spacing: 10) {
+                SettingsAttention("アプリを選んでください")
+                Text("区画もデスクトップも変えないので、この行は何もしません")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(width: 360, alignment: .leading)
+        }
+    }
+
     /// HUD の中身。成功、失敗、一部だけ成功、処理中、折り返す長い文言、結果と理由を改行で分けた文言。
     struct HUDs: View {
         @Environment(\.funponTextScale) private var scale
@@ -222,5 +235,6 @@ enum Catalog {
 #Preview("空の状態・特大") { Catalog.EmptyStates().padding().environment(\.funponTextScale, TextSize.extraLarge.scale) }
 #Preview("パネルの中のエラー") { Catalog.PanelErrors().padding() }
 #Preview("権限タブの状態の行") { Catalog.StatusRows().padding() }
+#Preview("設定の注意書きと補足") { Catalog.SettingsNotes().padding() }
 #Preview("HUD") { Catalog.HUDs().padding() }
 #Preview("HUD・特大") { Catalog.HUDs().padding().environment(\.funponTextScale, TextSize.extraLarge.scale) }

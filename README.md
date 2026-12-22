@@ -57,6 +57,7 @@ packages:
 | `HUD` | 結果を画面の下寄りに短く出す窓。成功・失敗・一部だけ成功で時間を変え、VoiceOver で読み上げる |
 | `FloatingPanel` | パネルやピッカーの窓（アプリが継承する） |
 | `SettingsWindow` | ツールバーのタブで切り替える設定ウインドウ。⌘W で閉じる |
+| `SettingsAttention(_:)` | 設定の行に出す、利用者がすることがある注意書き |
 | `StatusRow(_:state:)` | 設定の権限タブに並べる、権限や OS の設定の状態の行 |
 | `View.funponSettingsForm(width:)` | 設定タブの Form の共通の形 |
 | `NSScreen.underMouse` | マウスのある画面 |
