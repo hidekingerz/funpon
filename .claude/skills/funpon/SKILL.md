@@ -9,7 +9,7 @@ fuda と tatami を同じ感覚で使えるようにするためのスキル。�
 
 ## 手順
 
-1. **`design-system.md` を読む。** 触る場所（窓、文字サイズ、タブの切り替え、一覧の行、フッター、キー、右クリックメニュー、失敗の知らせ方、設定タブ、入口とメインメニュー、メニューバー、文言）の節を必ず読む。
+1. **`design-system.md` を読む。** 触る場所（窓、文字サイズ、タブの切り替え、一覧の行、フッター、キー、右クリックメニュー、失敗の知らせ方、設定タブ、入口とメインメニュー、初めての起動、メニューバー、文言）の節を必ず読む。
 2. **Funpon の部品で済むかを確かめる。** 済むなら使う。アプリ側で同じものを作り直さない。
    - `TextSize` と `funponTextScale`、`KeyHint`、`KeyChip`、`funponRowBackground(isSelected:)`、`.funponSecondary`、`funponAnnouncesSelection(_:)`、`SectionHeader`、`TabSwitcher`、`Footer`、`OtherTabHint`、`PanelError`、`TextRole` と `funponFont(_:)`、`HUD`、`FloatingPanel`、`SettingsWindow`、`funponSettingsForm(width:)`、`StatusRow`、`NSScreen.underMouse`
 3. **文書の決まりに沿っているかを確かめる。** キーの割り当て、フッターの並び、メニューの並び、文言（体言止め、HUD のアイコン）を照らし合わせる。
