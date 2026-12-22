@@ -12,6 +12,16 @@ public struct KeyHint: View {
         self.label = label
     }
 
+    /// ⇥ のヒント。文言は、移る先のタブの名前に「へ」を付ける（例: 「⇥ セットへ」）。
+    /// ほかのヒントは操作（適用、編集、閉じる）なので、名前だけだと行き先と読みにくい。
+    public static func nextTab(_ tabLabel: String) -> KeyHint {
+        KeyHint(key: "⇥", label: nextTabLabel(tabLabel))
+    }
+
+    static func nextTabLabel(_ tabLabel: String) -> String {
+        "\(tabLabel)へ"
+    }
+
     public var body: some View {
         HStack(spacing: Metrics.KeyHint.spacing) {
             Text(key)
