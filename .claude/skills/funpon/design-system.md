@@ -5,7 +5,7 @@ fuda と tatami を同じ感覚で使えるようにするための決まり。�
 - コードで縛れるもの（寸法、部品、窓の作り）は Funpon の部品を使う。アプリ側で同じものを作り直さない。
 - コードで縛れないもの（キー、文言、メニューの並び、設定タブの構成）は、この文書の決まりに従う。
 
-版: v0.4.0
+版: v0.4.1
 
 ---
 
@@ -50,7 +50,7 @@ fuda と tatami を同じ感覚で使えるようにするための決まり。�
 
 - 部品: `HUD`
 - 窓: borderless と nonactivatingPanel。level は statusBar。collectionBehavior は canJoinAllSpaces、fullScreenAuxiliary、transient。
-- 中身: アイコン 22pt、文言 15pt medium、間 10。余白は横 22・縦 16、角丸 14、背景は regularMaterial。文言が幅 520 を超えたら折り返す。
+- 中身: アイコン 22pt、文言 15pt medium、間 10。余白は横 22・縦 16、角丸 14、背景は regularMaterial。文言が幅 520 を超えたら折り返す。アイコン、文言、折り返す幅には、文字サイズの倍率を掛ける（「文字サイズ」）。
 - 出る位置: マウスのある画面の可視領域で、横は中央、下端は高さの 2 割。
 - `show(_:style:duration:)`: 結果を出す。`style` は `.success`、`.failure`、`.partial`、`.other(symbolName:)`。アイコンは `style` から決まる。
   - `show(_:symbolName:duration:)` も使える。`checkmark.circle`、`xmark.circle`、`exclamationmark.triangle` は成功、失敗、一部だけ成功として扱う。
@@ -83,7 +83,8 @@ fuda と tatami を同じ感覚で使えるようにするための決まり。�
 - 3 段階。名前は 標準 / 大 / 特大、倍率は 1.0 / 1.2 / 1.4。
 - 初期値は大。未設定や不正な値も大として読む（`TextSize.current(key:defaults:)`）。
 - 保存先のキーは各アプリの今の名前のまま使う（fuda `panelTextSize`、tatami `picker.textSize`）。
-- 倍率は、パネルの大きさ、フォント、部品（KeyHint、KeyChip）にまとめて掛ける。アプリはパネルの中身に `.environment(\.funponTextScale, size.scale)` を流す。
+- 倍率は、パネルの大きさとフォントに掛ける。余白と角丸には掛けない（部品も、アプリが書く中身も同じ）。アプリはパネルの中身に `.environment(\.funponTextScale, size.scale)` を流す。
+- HUD の文言とアイコンにも掛ける。HUD は時間で消えるので、大きい文字が要る人ほど読み切れなくなるため。アプリは `HUD(textScale:)` に、今の倍率を返す処理を渡す（出すたびに読まれる）。
 - 設定は一般タブの「表示」の節に、セグメントで「〇〇の文字サイズ」と置く（fuda「パネルの文字サイズ」、tatami「ピッカーの文字サイズ」）。
 
 ## タブの切り替え
@@ -290,6 +291,7 @@ fuda と tatami を同じ感覚で使えるようにするための決まり。�
 - fuda、tatami: 行の中身で、選択中の文字色（白、白 0.8）を直接指定している。補足を `.funponSecondary` に置き換える（funpon #26）。
 - fuda、tatami: タブの切り替え、フッター、ほかのタブの件数の帯を、部品を使わずに手で書いている。フォントの大きさも数字で書いている（funpon #27）。
 - fuda: 選択中のタブを藍の地と生成りの文字で塗っていて、選択行の色と違う（funpon #27）。
+- fuda、tatami: HUD に文字サイズの倍率を渡していない（funpon #28）。
 
 ## 意図して揃えた点（乗せ換えで挙動が変わったもの）
 

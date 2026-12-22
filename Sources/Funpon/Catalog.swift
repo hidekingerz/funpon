@@ -103,18 +103,21 @@ enum Catalog {
 
     /// HUD の中身。成功、失敗、一部だけ成功、処理中、折り返す長い文言。
     struct HUDs: View {
+        @Environment(\.funponTextScale) private var scale
+
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
-                HUDContent(icon: .symbol("checkmark.circle"), text: "「作業」を適用しました", onTap: {})
-                HUDContent(icon: .symbol("xmark.circle"), text: "対象のウィンドウがありません", onTap: {})
-                HUDContent(icon: .symbol("exclamationmark.triangle"), text: "2 つのうち 1 つを配置しました", onTap: {})
-                HUDContent(icon: .progress, text: "「作業」を適用中…", onTap: {})
+                HUDContent(icon: .symbol("checkmark.circle"), text: "「作業」を適用しました", scale: scale, onTap: {})
+                HUDContent(icon: .symbol("xmark.circle"), text: "対象のウィンドウがありません", scale: scale, onTap: {})
+                HUDContent(icon: .symbol("exclamationmark.triangle"), text: "2 つのうち 1 つを配置しました", scale: scale, onTap: {})
+                HUDContent(icon: .progress, text: "「作業」を適用中…", scale: scale, onTap: {})
                 HUDContent(
                     icon: .symbol("exclamationmark.triangle"),
                     text: "「作業」の 5 つのうち 3 つを配置しました。Safari と メモ は起動していないため飛ばしました。",
+                    scale: scale,
                     onTap: {}
                 )
-                .frame(width: HUD.maxTextWidth + HUD.Layout.horizontalPadding * 2)
+                .frame(width: HUD.maxWidth(scale: scale))
             }
         }
     }
@@ -158,3 +161,4 @@ enum Catalog {
 #Preview("空の状態") { Catalog.EmptyStates().padding() }
 #Preview("空の状態・特大") { Catalog.EmptyStates().padding().environment(\.funponTextScale, TextSize.extraLarge.scale) }
 #Preview("HUD") { Catalog.HUDs().padding() }
+#Preview("HUD・特大") { Catalog.HUDs().padding().environment(\.funponTextScale, TextSize.extraLarge.scale) }
