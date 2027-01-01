@@ -193,6 +193,46 @@ enum Catalog {
         }
     }
 
+    /// 動きのチップ。1 画、2 画、4 画。
+    struct GestureChips: View {
+        var body: some View {
+            HStack(spacing: 12) {
+                ForEach([[.down], [.down, .right], [.left, .up, .right, .down]] as [[GestureDirection]], id: \.self) {
+                    if let gesture = Gesture($0) {
+                        GestureChip(gesture)
+                    }
+                }
+            }
+        }
+    }
+
+    /// 動きの記録欄の表示。空、記録済み、記録中（読む前と、読んだあと）、断った。
+    struct GestureRecorderFields: View {
+        var body: some View {
+            VStack(alignment: .leading, spacing: 10) {
+                GestureRecorder.Field(.empty)
+                if let gesture = Gesture([.down, .right]) {
+                    GestureRecorder.Field(.recorded(gesture))
+                }
+                GestureRecorder.Field(.recording([]))
+                GestureRecorder.Field(.recording([.down, .right]))
+                GestureRecorder.Field(.rejected(GestureText.duplicate(label: "左半分")))
+            }
+        }
+    }
+
+    /// きっかけを選ぶ欄。右ボタン（下に長押しまでの時間と補足が出る）と ⌃。
+    struct GestureTriggerPickers: View {
+        var body: some View {
+            VStack(alignment: .leading, spacing: 16) {
+                GestureTriggerPicker(selection: .constant(.rightButton))
+                GestureHoldDelayPicker(selection: .constant(GestureHoldDelay.default))
+                GestureTriggerPicker(selection: .constant(.control))
+            }
+            .frame(width: 380, alignment: .leading)
+        }
+    }
+
     private struct Row: View {
         @Environment(\.funponTextScale) private var scale
         let title: String
@@ -236,5 +276,8 @@ enum Catalog {
 #Preview("パネルの中のエラー") { Catalog.PanelErrors().padding() }
 #Preview("権限タブの状態の行") { Catalog.StatusRows().padding() }
 #Preview("設定の注意書きと補足") { Catalog.SettingsNotes().padding() }
+#Preview("動きのチップ") { Catalog.GestureChips().padding() }
+#Preview("動きの記録欄") { Catalog.GestureRecorderFields().padding() }
+#Preview("きっかけを選ぶ欄") { Catalog.GestureTriggerPickers().padding() }
 #Preview("HUD") { Catalog.HUDs().padding() }
 #Preview("HUD・特大") { Catalog.HUDs().padding().environment(\.funponTextScale, TextSize.extraLarge.scale) }

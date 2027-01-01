@@ -22,6 +22,23 @@ enum Metrics {
         static let fillOpacity: Double = 0.08
     }
 
+    enum GestureRecorder {
+        static let width: CGFloat = 220
+        static let minHeight: CGFloat = 24
+        static let horizontalPadding: CGFloat = 8
+        static let verticalPadding: CGFloat = 3
+        static let cornerRadius: CGFloat = 6
+        /// 欄の地の primary の濃さ。
+        static let fillOpacity: Double = 0.06
+        /// 記録中の枠（アクセント色）の太さ。
+        static let recordingBorderWidth: CGFloat = 2
+    }
+
+    enum GestureHoldDelayPicker {
+        /// 選ぶ欄と、下の補足の間。
+        static let spacing: CGFloat = 4
+    }
+
     enum Row {
         static let horizontalPadding: CGFloat = 10
         static let verticalPadding: CGFloat = 6
