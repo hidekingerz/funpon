@@ -23,7 +23,7 @@ public struct GestureDraft: Equatable, Sendable {
     public var gesture: Gesture? { Gesture(directions) }
 }
 
-/// 動きを記録する欄。押すと記録中になり、矢印キーか、欄の上で左ボタンを押したまま動かして足す。
+/// 動きを記録する欄。押すと記録中になり、矢印キーか、欄の上で左か右のボタンを押したまま動かして足す。
 ///
 /// ⌫ で 1 画消す。⏎ か欄の外を押すと確定、esc でやめる。記録済みのときは × で消す。
 /// 入力は、記録中だけ窓の中の `NSEvent` の監視で取る（tap には依存しない）。
@@ -32,7 +32,7 @@ public struct GestureRecorder: View {
         /// 「動きを記録」
         case empty
         case recorded(Gesture)
-        /// 空なら「動かすか、矢印キーを押す」
+        /// 空なら「ここでドラッグか、矢印キーを押す」
         case recording([GestureDirection])
         case rejected(String)
     }
@@ -217,7 +217,7 @@ extension GestureRecorder {
         }
 
         static let emptyText = "動きを記録"
-        static let recordingText = "動かすか、矢印キーを押す"
+        static let recordingText = "ここでドラッグか、矢印キーを押す"
 
         static func accessibilityText(_ display: Display) -> String {
             switch display {
@@ -270,6 +270,26 @@ extension GestureRecorder {
         CGPoint(x: locationInWindow.x, y: -locationInWindow.y)
     }
 
+    /// 欄の上でボタンを押してから離すまでの読み取り。左右どちらのボタンでも読む。
+    struct FieldDrag {
+        private let button: Int
+        private var reader: GestureStrokeReader
+
+        init(button: Int, start: CGPoint) {
+            self.button = button
+            reader = GestureStrokeReader(start: start, thresholds: .rightButton)
+        }
+
+        /// 1 画増えたら、その向き。始めたボタンのドラッグだけを読む。
+        mutating func add(_ point: CGPoint, button: Int) -> GestureDirection? {
+            guard button == self.button, reader.add(point) else { return nil }
+            return reader.directions.last
+        }
+
+        /// 始めたボタンを離したら終わり。
+        func ends(button: Int) -> Bool { button == self.button }
+    }
+
     /// 欄の後ろに敷く。画面にあるあいだだけ、窓の中のイベントを監視する。記録中だけ置く。
     private struct Capture: NSViewRepresentable {
         let onInput: (Input) -> Void
@@ -291,8 +311,8 @@ extension GestureRecorder {
         var onInput: (Input) -> Void
         private var monitor: Any?
         private var windowObservers: [NSObjectProtocol] = []
-        /// 欄の上で左ボタンを押しているあいだの読み取り。
-        private var reader: GestureStrokeReader?
+        /// 欄の上でボタンを押しているあいだの読み取り。
+        private var drag: FieldDrag?
 
         init(onInput: @escaping (Input) -> Void) {
             self.onInput = onInput
@@ -307,7 +327,10 @@ extension GestureRecorder {
             stop()
             guard let window else { return }
             monitor = NSEvent.addLocalMonitorForEvents(
-                matching: [.keyDown, .leftMouseDown, .leftMouseDragged, .leftMouseUp, .rightMouseDown]
+                matching: [
+                    .keyDown, .leftMouseDown, .leftMouseDragged, .leftMouseUp,
+                    .rightMouseDown, .rightMouseDragged, .rightMouseUp,
+                ]
             ) { [weak self] event in
                 guard let self else { return event }
                 return self.handle(event)
@@ -325,7 +348,7 @@ extension GestureRecorder {
             monitor = nil
             windowObservers.forEach(NotificationCenter.default.removeObserver)
             windowObservers = []
-            reader = nil
+            drag = nil
         }
 
         /// 使ったイベントは nil を返して、ほかへ流さない。
@@ -344,20 +367,18 @@ extension GestureRecorder {
                     onInput(.key(.confirm))
                     return event
                 }
-                if event.type == .leftMouseDown {
-                    reader = GestureStrokeReader(
-                        start: strokePoint(event.locationInWindow), thresholds: .rightButton)
-                }
+                drag = FieldDrag(button: event.buttonNumber, start: strokePoint(event.locationInWindow))
                 return nil
-            case .leftMouseDragged:
-                guard reader != nil else { return event }
-                if reader?.add(strokePoint(event.locationInWindow)) == true, let direction = reader?.directions.last {
+            case .leftMouseDragged, .rightMouseDragged:
+                // 読んでいるあいだは、もう一方のボタンも流さない（欄から右クリックメニューを出さない）。
+                guard drag != nil else { return event }
+                if let direction = drag?.add(strokePoint(event.locationInWindow), button: event.buttonNumber) {
                     onInput(.stroke(direction))
                 }
                 return nil
-            case .leftMouseUp:
-                guard reader != nil else { return event }
-                reader = nil
+            case .leftMouseUp, .rightMouseUp:
+                guard let current = drag else { return event }
+                if current.ends(button: event.buttonNumber) { drag = nil }
                 return nil
             default:
                 return event

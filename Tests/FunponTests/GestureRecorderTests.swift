@@ -56,4 +56,16 @@ struct GestureRecorderTests {
         #expect(added)
         #expect(reader.directions == [.down])
     }
+
+    @Test(arguments: [0, 1])
+    func 欄のドラッグは左右どちらでも読み始めたボタンだけで終わる(button: Int) {
+        var drag = GestureRecorder.FieldDrag(button: button, start: .zero)
+        let other = 1 - button
+        let ignored = drag.add(CGPoint(x: 40, y: 0), button: other)
+        #expect(ignored == nil)
+        #expect(!drag.ends(button: other))
+        let added = drag.add(CGPoint(x: 40, y: 0), button: button)
+        #expect(added == .right)
+        #expect(drag.ends(button: button))
+    }
 }
