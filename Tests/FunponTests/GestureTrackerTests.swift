@@ -146,6 +146,28 @@ struct GestureTrackerRightButtonTests {
         #expect(up == nothing)
     }
 
+    @Test func 預かり中にもう一度押されたら_新しい押下で始め直す() {
+        var tracker = GestureTracker(trigger: .rightButton)
+        _ = tracker.handle(.rightDown(.zero))
+        let again = tracker.handle(.rightDown(.zero))
+        #expect(again == .init(swallow: true, effects: [.cancelHoldTimer, .startHoldTimer]))
+        let up = tracker.handle(.rightUp(.zero))
+        #expect(up == .init(swallow: true, effects: [.cancelHoldTimer, .replayClick]))
+    }
+
+    @Test func 動きの途中でもう一度押されたら_表示を消して新しい位置から読む() {
+        var tracker = GestureTracker(trigger: .rightButton)
+        _ = tracker.handle(.rightDown(.zero))
+        _ = tracker.handle(.rightDragged(CGPoint(x: 30, y: 0)))
+        let again = tracker.handle(.rightDown(CGPoint(x: 100, y: 100)))
+        #expect(again == .init(swallow: true, effects: [.cancelHoldTimer, .ended, .startHoldTimer]))
+        _ = tracker.handle(.rightDragged(CGPoint(x: 100, y: 130)))
+        let up = tracker.handle(.rightUp(CGPoint(x: 100, y: 130)))
+        let event = GestureEvent(
+            gesture: Gesture([.down])!, start: CGPoint(x: 100, y: 100), end: CGPoint(x: 100, y: 130))
+        #expect(up == .init(swallow: true, effects: [.recognized(event)]))
+    }
+
     @Test func 修飾キー側の入力は無視して状態を変えない() {
         var tracker = pressed()
         let others: [GestureTracker.Input] = [

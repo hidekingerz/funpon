@@ -80,6 +80,12 @@ public struct GestureTracker: Sendable {
             state = .holding(Stroke(start: point, thresholds: .rightButton))
             return Output(swallow: true, effects: [.startHoldTimer])
 
+        // 解放を取り逃した。古い押下は捨てる（殻は預かるイベントを新しい押下に入れ替える）。
+        case (.holding(let stroke), .rightDown(let point)):
+            state = .holding(Stroke(start: point, thresholds: .rightButton))
+            let ended: [Effect] = stroke.hasProgress ? [.ended] : []
+            return Output(swallow: true, effects: [.cancelHoldTimer] + ended + [.startHoldTimer])
+
         case (.holding(var stroke), .rightDragged(let point)):
             let added = stroke.reader.add(point)
             // 基準点は画が増えなくても移るので、増えないときも残す。
