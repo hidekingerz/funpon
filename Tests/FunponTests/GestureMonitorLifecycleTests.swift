@@ -93,8 +93,8 @@ struct GestureMonitorLifecycleTests {
 
     /// 預かったら true。
     private func send(_ type: CGEventType, x: CGFloat = 0, y: CGFloat = 0, marked: Bool = false) throws -> Bool {
-        // OS からの知らせの種類では、CGEvent を作れない。
-        let isNotice = type == .tapDisabledByTimeout || type == .tapDisabledByUserInput
+        // OS からの知らせとスクロールの種類では、マウスの CGEvent を作れない。
+        let isNotice = [.tapDisabledByTimeout, .tapDisabledByUserInput, .scrollWheel].contains(type)
         let event = try #require(CGEvent(
             mouseEventSource: nil, mouseType: isNotice ? .mouseMoved : type, mouseCursorPosition: CGPoint(x: x, y: y),
             mouseButton: .right))
@@ -230,6 +230,13 @@ struct GestureMonitorLifecycleTests {
         _ = try send(.rightMouseDown, x: 50)
         #expect(system.delays == [.milliseconds(700), .milliseconds(200)])
         #expect(system.liveTimers == [1])
+    }
+
+    @Test(arguments: [(Duration.zero, 200), (.seconds(-1), 200), (.seconds(5), 1000)])
+    func 範囲の外の長押しの時間は_端に寄せる(delay: Duration, milliseconds: Int) throws {
+        try monitor.start(trigger: .rightButton, excludedBundleIDs: [], holdDelay: delay)
+        _ = try send(.rightMouseDown)
+        #expect(system.delays == [.milliseconds(milliseconds)])
     }
 
     // MARK: 止める・動かす
@@ -411,5 +418,16 @@ struct GestureMonitorLifecycleTests {
         #expect(log.entries == ["progress →", "gesture →"])
         #expect(system.posted.isEmpty)
         expectNothingHeld()
+    }
+
+    @Test func 修飾キーで読んでいるときにスクロールしたら取り消す() async throws {
+        try start(.control)
+        _ = try sendFlags([.maskControl])
+        _ = try send(.mouseMoved, x: 70)
+        let scroll = try send(.scrollWheel, x: 70)
+        _ = try sendFlags([], x: 70)
+        #expect(!scroll)
+        await flush()
+        #expect(log.entries == ["progress →", "ended"])
     }
 }

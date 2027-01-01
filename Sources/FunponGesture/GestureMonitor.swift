@@ -52,13 +52,15 @@ public final class GestureMonitor {
 
     /// 動いていたら、止めてから始め直す。権限は聞かない。tap を作れなければ投げる。
     /// `holdDelay` は、右ボタンを動かさずに押し続けたとき、預かるのをやめるまでの時間。変えるときは始め直す。
+    /// `GestureHoldDelay.choices` の範囲の外は、近いほうの端にする（0 以下では、どの押下も素通しになる）。
     public func start(
         trigger: GestureTrigger, excludedBundleIDs: Set<String>, holdDelay: Duration = GestureTracker.holdFallback
     ) throws(StartError) {
         stop()
         self.trigger = trigger
         self.excludedBundleIDs = excludedBundleIDs
-        self.holdDelay = holdDelay
+        let choices = GestureHoldDelay.choices
+        self.holdDelay = min(max(holdDelay, choices[0]), choices[choices.count - 1])
         tracker = GestureTracker(trigger: trigger)
 
         let isPaused = pauseReasons.isPaused
@@ -265,7 +267,8 @@ public final class GestureMonitor {
 
     static func eventTypes(for trigger: GestureTrigger) -> [CGEventType] {
         trigger.isModifier
-            ? [.flagsChanged, .keyDown, .mouseMoved, .leftMouseDown, .rightMouseDown, .otherMouseDown]
+            ? [.flagsChanged, .keyDown, .mouseMoved, .leftMouseDown, .rightMouseDown, .otherMouseDown,
+               .scrollWheel]
             : [.rightMouseDown, .rightMouseUp, .rightMouseDragged]
     }
 
@@ -297,7 +300,7 @@ public final class GestureMonitor {
         case (true, .flagsChanged): .modifiers(modifiers(from: flags, trigger: trigger), at: location)
         case (true, .mouseMoved): .moved(location)
         case (true, .keyDown): .keyDown
-        case (true, .leftMouseDown), (true, .rightMouseDown), (true, .otherMouseDown): .mouseDown
+        case (true, .leftMouseDown), (true, .rightMouseDown), (true, .otherMouseDown), (true, .scrollWheel): .mouseDown
         default: nil
         }
     }

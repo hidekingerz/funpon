@@ -111,7 +111,7 @@ public struct GestureTracker: Sendable {
             let ended: [Effect] = stroke.hasProgress ? [.ended] : []
             return Output(swallow: false, effects: [.cancelHoldTimer, .replayPress] + ended)
 
-        case (.passingThrough, .rightUp):
+        case (.passingThrough, .rightUp), (.passingThrough, .pause):
             state = .idle
             return Output(swallow: false, effects: [])
 
@@ -126,6 +126,10 @@ public struct GestureTracker: Sendable {
         switch (state, input) {
         case (.idle, .modifiers(.triggerOnly, let point)):
             state = .reading(Stroke(start: point, thresholds: .modifier))
+
+        // ほかの修飾キーが先に立っていた。あとで離して、きっかけだけになっても読まない。
+        case (.idle, .modifiers(.other, _)):
+            state = .cancelled
 
         case (.reading(var stroke), .moved(let point)):
             if stroke.reader.add(point) {
@@ -147,7 +151,7 @@ public struct GestureTracker: Sendable {
             state = .idle
             effects = stroke.hasProgress ? [.ended] : []
 
-        case (.cancelled, .modifiers(.none, _)):
+        case (.cancelled, .modifiers(.none, _)), (.cancelled, .pause):
             state = .idle
 
         default:

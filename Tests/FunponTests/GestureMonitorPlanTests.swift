@@ -16,6 +16,7 @@ struct GestureMonitorPlanTests {
     func 修飾キーは聞くだけのtapで見る(trigger: GestureTrigger) {
         #expect(GestureMonitor.eventTypes(for: trigger) == [
             .flagsChanged, .keyDown, .mouseMoved, .leftMouseDown, .rightMouseDown, .otherMouseDown,
+            .scrollWheel,
         ])
         #expect(GestureMonitor.tapOptions(for: trigger) == .listenOnly)
     }
@@ -54,7 +55,7 @@ struct GestureMonitorPlanTests {
         #expect(input(.flagsChanged, [.maskControl, .maskShift]) == .modifiers(.other, at: point))
         #expect(input(.mouseMoved) == .moved(point))
         #expect(input(.keyDown) == .keyDown)
-        for type in [CGEventType.leftMouseDown, .rightMouseDown, .otherMouseDown] {
+        for type in [CGEventType.leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel] {
             #expect(input(type) == .mouseDown)
         }
         #expect(input(.rightMouseUp) == nil)

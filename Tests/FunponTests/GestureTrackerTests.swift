@@ -107,6 +107,18 @@ struct GestureTrackerRightButtonTests {
         #expect(next.swallow)  // 次の押下はまた預かる
     }
 
+    @Test func 素通しのあいだに止められたら待ちに戻る() {
+        var tracker = pressed()
+        _ = tracker.handle(.holdElapsed)
+        let pause = tracker.handle(.pause)
+        #expect(pause == nothing)
+        // 解放を受け取らなくても、次の押下はまた預かって読む。
+        let down = tracker.handle(.rightDown(.zero))
+        #expect(down == .init(swallow: true, effects: [.startHoldTimer]))
+        let drag = tracker.handle(.rightDragged(CGPoint(x: 30, y: 0)))
+        #expect(drag == .init(swallow: true, effects: [.cancelHoldTimer, .progress([.right])]))
+    }
+
     @Test func 動かしたあとの長押しは何もしない() {
         var tracker = pressed()
         _ = tracker.handle(.rightDragged(CGPoint(x: 100, y: 130)))
@@ -233,7 +245,7 @@ struct GestureTrackerModifierTests {
         let cancelled = tracker.handle(cancel)
         #expect(cancelled == .init(swallow: false, effects: [.ended]))
         let later: [GestureTracker.Input] = [
-            .modifiers(.triggerOnly, at: .zero), .moved(CGPoint(x: 200, y: 0)), .keyDown, .pause,
+            .modifiers(.triggerOnly, at: .zero), .moved(CGPoint(x: 200, y: 0)), .keyDown,
             .modifiers(.triggerOnly, at: .zero), .moved(CGPoint(x: 400, y: 0)),
             .modifiers(.none, at: .zero),
         ]
@@ -254,6 +266,34 @@ struct GestureTrackerModifierTests {
         #expect(cancelled == nothing)
         let move = tracker.handle(.moved(CGPoint(x: 200, y: 0)))
         #expect(move == nothing)
+    }
+
+    @Test(arguments: [false, true])
+    func 取り消し中に止められたら待ちに戻る(afterReading: Bool) {
+        var tracker = afterReading ? reading() : GestureTracker(trigger: .control)
+        _ = tracker.handle(afterReading ? .keyDown : .modifiers(.other, at: .zero))
+        let pause = tracker.handle(.pause)
+        #expect(pause == nothing)
+        _ = tracker.handle(.modifiers(.triggerOnly, at: .zero))
+        let move = tracker.handle(.moved(CGPoint(x: 60, y: 0)))
+        #expect(move.effects == [.progress([.right])])
+    }
+
+    @Test func ほかの修飾キーを先に押していたら_全部離すまで読まない() {
+        var tracker = GestureTracker(trigger: .control)
+        // ⌥ を押し、⌃ を足して、⌥ を離す。
+        let inputs: [GestureTracker.Input] = [
+            .modifiers(.other, at: .zero), .modifiers(.other, at: .zero), .modifiers(.triggerOnly, at: .zero),
+            .moved(CGPoint(x: 200, y: 0)), .modifiers(.none, at: .zero),
+        ]
+        for input in inputs {
+            let out = tracker.handle(input)
+            #expect(out == nothing)
+        }
+        // 全部離したあとに、きっかけだけを押すと読む。
+        _ = tracker.handle(.modifiers(.triggerOnly, at: .zero))
+        let move = tracker.handle(.moved(CGPoint(x: 60, y: 0)))
+        #expect(move.effects == [.progress([.right])])
     }
 
     @Test func 揺れだけなら何も知らせない() {
