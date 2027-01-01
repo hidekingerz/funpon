@@ -55,11 +55,63 @@ struct GestureMonitorPlanTests {
         #expect(input(.flagsChanged, [.maskControl, .maskShift]) == .modifiers(.other, at: point))
         #expect(input(.mouseMoved) == .moved(point))
         #expect(input(.keyDown) == .keyDown)
-        for type in [CGEventType.leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel] {
+        for type in [CGEventType.leftMouseDown, .rightMouseDown, .otherMouseDown] {
             #expect(input(type) == .mouseDown)
         }
         #expect(input(.rightMouseUp) == nil)
         #expect(input(.rightMouseDragged) == nil)
+    }
+
+    @Test(arguments: modifierTriggers)
+    func スクロールは自分で動かしたときだけ取り消す(trigger: GestureTrigger) {
+        func input(_ isUserScroll: Bool, _ trigger: GestureTrigger) -> GestureTracker.Input? {
+            GestureMonitor.input(
+                for: .scrollWheel, flags: [], location: .zero, isUserScroll: isUserScroll, trigger: trigger)
+        }
+        #expect(input(true, trigger) == .mouseDown)
+        #expect(input(false, trigger) == nil)
+        #expect(input(true, .rightButton) == nil)
+    }
+
+    private func scroll(
+        _ units: CGScrollEventUnit = .pixel, vertical: Int32 = 0, horizontal: Int32 = 0
+    ) throws -> CGEvent {
+        try #require(CGEvent(
+            scrollWheelEvent2Source: nil, units: units, wheelCount: 2, wheel1: vertical, wheel2: horizontal, wheel3: 0))
+    }
+
+    @Test func 量のあるスクロールは自分で動かしたもの() throws {
+        #expect(GestureMonitor.isUserScroll(try scroll(vertical: 4)))
+        #expect(GestureMonitor.isUserScroll(try scroll(horizontal: -4)))
+        // ホイールのマウス。
+        #expect(GestureMonitor.isUserScroll(try scroll(.line, vertical: 1)))
+    }
+
+    @Test(arguments: [
+        CGEventField.scrollWheelEventDeltaAxis1, .scrollWheelEventDeltaAxis2,
+        .scrollWheelEventFixedPtDeltaAxis1, .scrollWheelEventFixedPtDeltaAxis2,
+        .scrollWheelEventPointDeltaAxis1, .scrollWheelEventPointDeltaAxis2,
+    ])
+    func どれか一つの量があれば数える(field: CGEventField) throws {
+        let event = try scroll()
+        event.setIntegerValueField(field, value: 1)
+        #expect(GestureMonitor.isUserScroll(event))
+    }
+
+    // 1 は began、4 は ended、8 は cancelled、128 は may begin。
+    @Test(arguments: [Int64(0), 1, 4, 8, 128])
+    func 量が0の知らせは数えない(phase: Int64) throws {
+        let event = try scroll()
+        event.setIntegerValueField(.scrollWheelEventScrollPhase, value: phase)
+        #expect(!GestureMonitor.isUserScroll(event))
+    }
+
+    // 1 は begin、2 は continue、3 は end。
+    @Test(arguments: [Int64(1), 2, 3])
+    func 慣性のスクロールは数えない(momentum: Int64) throws {
+        let event = try scroll(vertical: 4)
+        event.setIntegerValueField(.scrollWheelEventMomentumPhase, value: momentum)
+        #expect(!GestureMonitor.isUserScroll(event))
     }
 
     @Test func 除外したアプリが前面なら_始まる入力だけを止める() {

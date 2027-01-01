@@ -93,14 +93,22 @@ struct GestureMonitorLifecycleTests {
 
     /// 預かったら true。
     private func send(_ type: CGEventType, x: CGFloat = 0, y: CGFloat = 0, marked: Bool = false) throws -> Bool {
-        // OS からの知らせとスクロールの種類では、マウスの CGEvent を作れない。
-        let isNotice = [.tapDisabledByTimeout, .tapDisabledByUserInput, .scrollWheel].contains(type)
+        // OS からの知らせの種類では、マウスの CGEvent を作れない。
+        let isNotice = [.tapDisabledByTimeout, .tapDisabledByUserInput].contains(type)
         let event = try #require(CGEvent(
             mouseEventSource: nil, mouseType: isNotice ? .mouseMoved : type, mouseCursorPosition: CGPoint(x: x, y: y),
             mouseButton: .right))
         if marked { event.setIntegerValueField(.eventSourceUserData, value: GestureMonitor.replayMarker) }
         let handler = try #require(system.handler)
         return handler(type, event)
+    }
+
+    private func sendScroll(vertical: Int32, momentum: Int64 = 0) throws -> Bool {
+        let event = try #require(CGEvent(
+            scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: vertical, wheel2: 0, wheel3: 0))
+        event.setIntegerValueField(.scrollWheelEventMomentumPhase, value: momentum)
+        let handler = try #require(system.handler)
+        return handler(.scrollWheel, event)
     }
 
     private func sendFlags(_ flags: CGEventFlags, x: CGFloat = 0) throws -> Bool {
@@ -424,10 +432,33 @@ struct GestureMonitorLifecycleTests {
         try start(.control)
         _ = try sendFlags([.maskControl])
         _ = try send(.mouseMoved, x: 70)
-        let scroll = try send(.scrollWheel, x: 70)
+        let scroll = try sendScroll(vertical: 4)
         _ = try sendFlags([], x: 70)
         #expect(!scroll)
         await flush()
         #expect(log.entries == ["progress →", "ended"])
+    }
+
+    @Test func 指が触れただけの知らせと慣性では取り消さない() async throws {
+        try start(.control)
+        _ = try sendFlags([.maskControl])
+        let touch = try sendScroll(vertical: 0)
+        _ = try send(.mouseMoved, x: 70)
+        let inertia = try sendScroll(vertical: 4, momentum: 2)
+        _ = try sendFlags([], x: 70)
+        #expect(!touch && !inertia)
+        await flush()
+        #expect(log.entries == ["progress →", "gesture →"])
+    }
+
+    @Test func 右ボタンで読んでいるときはスクロールしても続ける() async throws {
+        try start()
+        _ = try send(.rightMouseDown)
+        _ = try send(.rightMouseDragged, x: 70)
+        let scroll = try sendScroll(vertical: 4)
+        _ = try send(.rightMouseUp, x: 70)
+        #expect(!scroll)
+        await flush()
+        #expect(log.entries == ["progress →", "gesture →"])
     }
 }

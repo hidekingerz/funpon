@@ -121,7 +121,9 @@ public final class GestureMonitor {
         guard event.getIntegerValueField(.eventSourceUserData) != Self.replayMarker else { return false }
         // 止める前に並んでいたイベントが、あとから届くことがある。
         guard tap != nil, !pauseReasons.isPaused,
-              let input = Self.input(for: type, flags: event.flags, location: event.location, trigger: trigger)
+              let input = Self.input(
+                  for: type, flags: event.flags, location: event.location,
+                  isUserScroll: type == .scrollWheel && Self.isUserScroll(event), trigger: trigger)
         else { return false }
 
         let isExcluded = Self.isExcludedStart(input, frontmost: frontmostBundleID, excluded: excludedBundleIDs)
@@ -289,9 +291,24 @@ public final class GestureMonitor {
         return pressed == only ? .triggerOnly : .other
     }
 
+    /// 使う人が自分でスクロールしているか。トラックパッドは、指が触れただけ、離れただけでも、
+    /// 量が 0 の scrollWheel を送り、はじいたあとは慣性でも送り続ける。どちらも数えない。
+    static func isUserScroll(_ event: CGEvent) -> Bool {
+        guard event.getIntegerValueField(.scrollWheelEventMomentumPhase) == 0 else { return false }
+        // どれか一つでも 0 でなければよい。ホイールのマウスは、行の量で届く。
+        let deltas: [CGEventField] = [
+            .scrollWheelEventDeltaAxis1, .scrollWheelEventDeltaAxis2,
+            .scrollWheelEventFixedPtDeltaAxis1, .scrollWheelEventFixedPtDeltaAxis2,
+            .scrollWheelEventPointDeltaAxis1, .scrollWheelEventPointDeltaAxis2,
+        ]
+        return deltas.contains { event.getIntegerValueField($0) != 0 }
+    }
+
     /// イベントを tracker の入力に訳す。きっかけに関わらないイベントは nil。
+    /// `isUserScroll` は、scrollWheel のときだけ見る。
     static func input(
-        for type: CGEventType, flags: CGEventFlags, location: CGPoint, trigger: GestureTrigger
+        for type: CGEventType, flags: CGEventFlags, location: CGPoint, isUserScroll: Bool = false,
+        trigger: GestureTrigger
     ) -> GestureTracker.Input? {
         switch (trigger.isModifier, type) {
         case (false, .rightMouseDown): .rightDown(location)
@@ -300,7 +317,8 @@ public final class GestureMonitor {
         case (true, .flagsChanged): .modifiers(modifiers(from: flags, trigger: trigger), at: location)
         case (true, .mouseMoved): .moved(location)
         case (true, .keyDown): .keyDown
-        case (true, .leftMouseDown), (true, .rightMouseDown), (true, .otherMouseDown), (true, .scrollWheel): .mouseDown
+        case (true, .leftMouseDown), (true, .rightMouseDown), (true, .otherMouseDown): .mouseDown
+        case (true, .scrollWheel): isUserScroll ? .mouseDown : nil
         default: nil
         }
     }
