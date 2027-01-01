@@ -10,7 +10,7 @@
 
 fuda と tatami で共有する、macOS 向けのデザインシステムです。次の 3 つを 1 つのリポジトリに置いています。
 
-- **Swift パッケージ `Funpon`**: 寸法、部品、窓の作りなど、コードで縛れるもの。
+- **Swift パッケージ**: 寸法、部品、窓の作りなど、コードで縛れるもの。product は `Funpon`（部品）と `FunponGesture`（マウスジェスチャーの監視）の 2 つ。
 - **デザインシステムの文書**（[`.claude/skills/funpon/design-system.md`](.claude/skills/funpon/design-system.md)）: キー、文言、メニューの並び、設定タブの構成など、コードで縛れないもの。ここが唯一の正です。
 - **スキル**（[`.claude/skills/funpon/SKILL.md`](.claude/skills/funpon/SKILL.md)）: UI に触れる変更で、文書と部品を守らせる Claude Code のスキル。
 
@@ -24,8 +24,10 @@ fuda と tatami で共有する、macOS 向けのデザインシステムです�
 Swift Package Manager:
 
 ```swift
-.package(url: "https://github.com/hidekingerz/funpon.git", from: "0.4.0")
+.package(url: "https://github.com/hidekingerz/funpon.git", from: "0.5.0")
 ```
+
+ターゲットには product `Funpon` を足します。`FunponGesture` は `CGEventTap` でマウスの入力を監視するので、ジェスチャーを使うアプリだけが足します。
 
 XcodeGen（`project.yml`）:
 
@@ -33,8 +35,10 @@ XcodeGen（`project.yml`）:
 packages:
   Funpon:
     url: https://github.com/hidekingerz/funpon.git
-    from: 0.4.0
+    from: 0.5.0
 ```
+
+ターゲットの依存に `product: FunponGesture` を足すのは、ジェスチャーを使うアプリだけです。
 
 ## 部品
 
@@ -61,6 +65,11 @@ packages:
 | `StatusRow(_:state:)` | 設定の権限タブに並べる、権限や OS の設定の状態の行 |
 | `View.funponSettingsForm(width:)` | 設定タブの Form の共通の形 |
 | `NSScreen.underMouse` | マウスのある画面 |
+| `Gesture`、`GestureTrigger`、`GestureText` | マウスジェスチャーの向きの並び、きっかけ、決まった文言 |
+| `GestureTriggerPicker(selection:)` | ジェスチャーのきっかけを選ぶ欄 |
+| `GestureRecorder(gesture:validate:onRecordingChange:)` | 動きを記録する欄 |
+| `GestureChip(_:)` | 動きの矢印の並びを出すチップ |
+| `GestureMonitor`（`FunponGesture`） | きっかけと動きを、ログインセッション全体で監視する。権限は聞かない |
 
 例:
 
