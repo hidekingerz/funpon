@@ -20,7 +20,7 @@ protocol GestureMonitorSystem: AnyObject {
         eventTypes: [CGEventType], options: CGEventTapOptions, enabled: Bool, handler: @escaping GestureTapHandler
     ) -> (any GestureTap)?
     func post(_ event: CGEvent)
-    /// 右ボタンが、いま本当に押されているか。
+    /// 右ボタンが、いま物理的に押されているか（HID の状態）。
     var isRightButtonDown: Bool { get }
     func frontmostBundleID() -> String?
     /// 前面のアプリが替わるたびに呼ぶ。返したものを呼ぶと、やめる。
@@ -42,12 +42,14 @@ final class LiveGestureMonitorSystem: GestureMonitorSystem {
         event.post(tap: .cgSessionEventTap)
     }
 
-    /// 押下を送り直したあと、解放が届かないと、相手のアプリでボタンが押されたままになる。
-    /// だから、どちらかの表で離れていれば「離れている」とみなす。解放が一つ余るのは害がない。
-    /// HID の表も見るのは、離したイベントがまだ tap の順番待ちで、セッションの表に載っていないことがあるため。
+    /// HID の表だけで決める。tap より手前の、物理的なボタンの状態だから。
+    /// セッションの表（`.combinedSessionState`）は見ない。session の tap で預かった押下は、そこに載らないかもしれない。
+    /// 載らないなら、長押しと停止のたびに「離れている」とみなして解放まで送り、メニューを押したまま選べなくなる。
+    /// 代わりに、HID を通らない入力（画面共有や、合成したイベント）で右ボタンを押し続けているときは、
+    /// 長押しと停止で、押下だけでなくクリックになる。これは受け入れる。
+    /// 預かっているあいだの HID の表の値は、実機で確かめること。
     var isRightButtonDown: Bool {
-        CGEventSource.buttonState(.combinedSessionState, button: .right)
-            && CGEventSource.buttonState(.hidSystemState, button: .right)
+        CGEventSource.buttonState(.hidSystemState, button: .right)
     }
 
     func frontmostBundleID() -> String? {

@@ -30,6 +30,7 @@ private final class FakeSystem: GestureMonitorSystem {
     var taps: [Tap] = []
     var handler: GestureTapHandler?
     var posted: [Posted] = []
+    /// 物理的なボタンの状態（HID）。預かったかどうかでは変わらない。
     var isRightButtonDown = true
     var frontmost: String?
     var onActivate: (@MainActor (String?) -> Void)?
