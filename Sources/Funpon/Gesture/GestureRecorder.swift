@@ -162,7 +162,8 @@ extension GestureRecorder {
                     .contentShape(Rectangle())
                     .onTapGesture(perform: onRecord)
                     .focusable()
-                    .onKeyPress(keys: [.space, .return]) { _ in
+                    // 押した瞬間だけ受ける。確定の ⏎ を押し続けたときの繰り返しで、記録し直さない。
+                    .onKeyPress(keys: [.space, .return], phases: .down) { _ in
                         onRecord()
                         return .handled
                     }
