@@ -116,6 +116,7 @@ swift test
 
 - **プレビュー**: `Package.swift` を Xcode で開き、`Sources/Funpon/Catalog.swift` のプレビューを見ます。部品ごとに見本があります。
 - **スナップショットテスト**: [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) で、部品の見た目を画像で縛っています。文字サイズ 3 段階とライト・ダークの組み合わせです。画像は `Tests/FunponTests/__Snapshots__/` にあります。
+  - 画像はいつも 2 倍の解像度で描きます。つないでいる画面によらないので、1 倍の画面が主画面でも同じ画像になります。描画は macOS の版で変わるので、OS を上げたら撮り直します。
   - 見た目を意図して変えたら、撮り直して画像の差分を PR に載せます。
 
     ```sh
