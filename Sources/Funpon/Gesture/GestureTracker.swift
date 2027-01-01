@@ -3,7 +3,7 @@ import Foundation
 /// きっかけの状態機械。入力はイベント、出力は「何をするか」。
 /// イベントの監視・タイマー・送り直しは、これを包む側が受け持つ。
 public struct GestureTracker: Sendable {
-    /// 右ボタンを動かさずに押し続けたとき、預かるのをやめるまでの時間。
+    /// 右ボタンを動かさずに押し続けたとき、預かるのをやめるまでの時間の初期値。選べる値は `GestureHoldDelay`。
     public static let holdFallback: Duration = .milliseconds(300)
 
     /// いま押されている修飾キー。
@@ -12,7 +12,7 @@ public struct GestureTracker: Sendable {
     public enum Input: Equatable, Sendable {
         // 右ボタン
         case rightDown(CGPoint), rightDragged(CGPoint), rightUp(CGPoint)
-        case holdElapsed                      // 殻のタイマーが 0.3 秒たったと知らせる
+        case holdElapsed                      // 殻のタイマーが長押しの時間がたったと知らせる
         // 修飾キー
         case modifiers(Modifiers, at: CGPoint)
         case moved(CGPoint)

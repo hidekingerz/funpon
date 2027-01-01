@@ -67,6 +67,7 @@ packages:
 | `NSScreen.underMouse` | マウスのある画面 |
 | `Gesture`、`GestureTrigger`、`GestureText` | マウスジェスチャーの向きの並び、きっかけ、決まった文言 |
 | `GestureTriggerPicker(selection:)` | ジェスチャーのきっかけを選ぶ欄 |
+| `GestureHoldDelayPicker(selection:)`、`GestureHoldDelay` | 右ボタンの長押しまでの時間を選ぶ欄と、選べる値 |
 | `GestureRecorder(gesture:validate:onRecordingChange:)` | 動きを記録する欄 |
 | `GestureChip(_:)` | 動きの矢印の並びを出すチップ |
 | `GestureMonitor`（`FunponGesture`） | きっかけと動きを、ログインセッション全体で監視する。権限は聞かない |

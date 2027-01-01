@@ -37,6 +37,7 @@ private final class FakeSystem: GestureMonitorSystem {
     /// 取り消しても残しておき、遅れて届いた長押しを試す。
     var timers: [@MainActor () -> Void] = []
     var liveTimers: Set<Int> = []
+    var delays: [Duration] = []
 
     func makeTap(
         eventTypes: [CGEventType], options: CGEventTapOptions, enabled: Bool, handler: @escaping GestureTapHandler
@@ -61,7 +62,7 @@ private final class FakeSystem: GestureMonitorSystem {
     }
 
     func schedule(after delay: Duration, _ action: @escaping @MainActor () -> Void) -> @MainActor () -> Void {
-        #expect(delay == GestureTracker.holdFallback)
+        delays.append(delay)
         let index = timers.count
         timers.append(action)
         liveTimers.insert(index)
@@ -214,6 +215,21 @@ struct GestureMonitorLifecycleTests {
         let up = try send(.rightMouseUp, marked: true)
         #expect(!up)
         #expect(monitor.isHoldingPress)
+    }
+
+    @Test func 長押しの時間は_渡さなければ初期値() throws {
+        try start()
+        _ = try send(.rightMouseDown)
+        #expect(system.delays == [GestureTracker.holdFallback])
+    }
+
+    @Test func 渡した長押しの時間でタイマーを掛け_始め直すと入れ替わる() throws {
+        try monitor.start(trigger: .rightButton, excludedBundleIDs: [], holdDelay: .milliseconds(700))
+        _ = try send(.rightMouseDown, x: 10)
+        try monitor.start(trigger: .rightButton, excludedBundleIDs: [], holdDelay: .milliseconds(200))
+        _ = try send(.rightMouseDown, x: 50)
+        #expect(system.delays == [.milliseconds(700), .milliseconds(200)])
+        #expect(system.liveTimers == [1])
     }
 
     // MARK: 止める・動かす

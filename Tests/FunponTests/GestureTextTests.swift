@@ -7,7 +7,9 @@ struct GestureTextTests {
     }
 
     @Test func 右ボタンの注意書き() {
-        #expect(GestureText.rightButtonNote == "右クリックメニューは、ボタンを離したときか、0.3 秒押し続けたときに出ます")
+        #expect(
+            GestureText.rightButtonNote(holdDelay: .milliseconds(500))
+                == "右クリックメニューは、ボタンを離したときか、0.5 秒押し続けたときに出ます")
     }
 
     @Test func 途中の表示は動きと当たっているアクションの名前() {

@@ -6,7 +6,9 @@ public enum GestureText {
     }
 
     /// きっかけに右ボタンを選んでいるときの補足。
-    public static let rightButtonNote = "右クリックメニューは、ボタンを離したときか、0.3 秒押し続けたときに出ます"
+    public static func rightButtonNote(holdDelay: Duration) -> String {
+        "右クリックメニューは、ボタンを離したときか、\(GestureHoldDelay.label(holdDelay))押し続けたときに出ます"
+    }
 
     /// 途中の HUD。actionName があれば「↓→ 右半分」、なければ「↓→」。
     public static func progress(_ directions: [GestureDirection], actionName: String?) -> String {

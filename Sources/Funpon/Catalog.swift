@@ -221,11 +221,12 @@ enum Catalog {
         }
     }
 
-    /// きっかけを選ぶ欄。右ボタン（補足が出る）と ⌃。
+    /// きっかけを選ぶ欄。右ボタン（下に長押しまでの時間と補足が出る）と ⌃。
     struct GestureTriggerPickers: View {
         var body: some View {
             VStack(alignment: .leading, spacing: 16) {
                 GestureTriggerPicker(selection: .constant(.rightButton))
+                GestureHoldDelayPicker(selection: .constant(GestureHoldDelay.default))
                 GestureTriggerPicker(selection: .constant(.control))
             }
             .frame(width: 380, alignment: .leading)

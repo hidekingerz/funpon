@@ -34,7 +34,7 @@ enum Metrics {
         static let recordingBorderWidth: CGFloat = 2
     }
 
-    enum GestureTriggerPicker {
+    enum GestureHoldDelayPicker {
         /// 選ぶ欄と、下の補足の間。
         static let spacing: CGFloat = 4
     }

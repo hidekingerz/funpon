@@ -29,6 +29,7 @@ public final class GestureMonitor {
     private var trigger = GestureTrigger.rightButton
     private var tracker = GestureTracker(trigger: .rightButton)
     private var excludedBundleIDs: Set<String> = []
+    private var holdDelay = GestureTracker.holdFallback
     /// 前面のアプリ。コールバックの中で問い合わせないよう、替わるたびに覚えておく。
     private var frontmostBundleID: String?
     private var stopObservingActivation: (@MainActor () -> Void)?
@@ -50,10 +51,14 @@ public final class GestureMonitor {
     }
 
     /// 動いていたら、止めてから始め直す。権限は聞かない。tap を作れなければ投げる。
-    public func start(trigger: GestureTrigger, excludedBundleIDs: Set<String>) throws(StartError) {
+    /// `holdDelay` は、右ボタンを動かさずに押し続けたとき、預かるのをやめるまでの時間。変えるときは始め直す。
+    public func start(
+        trigger: GestureTrigger, excludedBundleIDs: Set<String>, holdDelay: Duration = GestureTracker.holdFallback
+    ) throws(StartError) {
         stop()
         self.trigger = trigger
         self.excludedBundleIDs = excludedBundleIDs
+        self.holdDelay = holdDelay
         tracker = GestureTracker(trigger: trigger)
 
         let isPaused = pauseReasons.isPaused
@@ -184,7 +189,7 @@ public final class GestureMonitor {
     private func startHoldTimer() {
         cancelHoldTimer()
         let generation = holdGeneration.start()
-        cancelScheduledHold = system.schedule(after: GestureTracker.holdFallback) { [weak self] in
+        cancelScheduledHold = system.schedule(after: holdDelay) { [weak self] in
             self?.holdTimerFired(generation)
         }
     }
