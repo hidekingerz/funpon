@@ -75,4 +75,10 @@ public struct GestureEvent: Equatable, Sendable {
     public let start: CGPoint
     /// 離した位置。
     public let end: CGPoint
+
+    public init(gesture: Gesture, start: CGPoint, end: CGPoint) {
+        self.gesture = gesture
+        self.start = start
+        self.end = end
+    }
 }

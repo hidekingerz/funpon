@@ -7,6 +7,11 @@ public struct GestureStrokeReader: Sendable {
         public var firstDistance: CGFloat
         public var nextDistance: CGFloat
 
+        public init(firstDistance: CGFloat, nextDistance: CGFloat) {
+            self.firstDistance = firstDistance
+            self.nextDistance = nextDistance
+        }
+
         public static let rightButton = Thresholds(firstDistance: 24, nextDistance: 24)
         /// 修飾キーは、ふつうのポインタ移動と区別するため、最初の 1 画を長くする。
         public static let modifier = Thresholds(firstDistance: 60, nextDistance: 30)
