@@ -100,6 +100,22 @@ struct SnapshotTests {
         snapshot(Catalog.HUDs(), size: size, appearance: .light)
     }
 
+    @Test(arguments: cases)
+    func 動きのチップ(size: TextSize, appearance: Appearance) {
+        snapshot(Catalog.GestureChips(), size: size, appearance: appearance)
+    }
+
+    /// 設定ウインドウの中身なので、文字サイズの倍率は掛からない。
+    @Test(arguments: Appearance.allCases)
+    func 動きの記録欄(appearance: Appearance) {
+        snapshot(Catalog.GestureRecorderFields(), size: .standard, appearance: appearance)
+    }
+
+    @Test(arguments: Appearance.allCases)
+    func きっかけを選ぶ欄(appearance: Appearance) {
+        snapshot(Catalog.GestureTriggerPickers(), size: .standard, appearance: appearance)
+    }
+
     /// macOS の既定のアクセント色（青）。テストを動かす Mac の設定で画像が変わらないよう、色を決めて撮る。
     static let blue = Color(red: 0, green: 122.0 / 255, blue: 1)
     static let yellow = Color(red: 1, green: 199.0 / 255, blue: 38.0 / 255)
